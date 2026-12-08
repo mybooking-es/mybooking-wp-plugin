@@ -2,6 +2,9 @@
 
 ## [2.6.7] - 2026.11.12
 
+### New
+- Return calendar: the pickup place minimum days. The js-engine bundle sends the pickup place and the pickup date with the return days request, and the server leaves out the days below the minimum.
+
 ### Fixed
 - Reservation engine texts in Portuguese, Polish, Dutch, Finnish and Estonian. 2.6.1 only added the WordPress translations; the engine showed these languages in English and requested the API in English.
 
