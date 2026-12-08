@@ -117,6 +117,7 @@ Yes, mybooking plugin can connect to Paypal, Redsys, Payment Addons, Cecebank an
 == Changelog ==
 
 = 2.6.7 =
+* New : Return calendar - Pickup place minimum days
 * Fixed : Reservation engine texts in Portuguese, Polish, Dutch, Finnish and Estonian (the engine showed them in English)
 
 = 2.6.6 =
@@ -594,6 +595,7 @@ Yes, mybooking plugin can connect to Paypal, Redsys, Payment Addons, Cecebank an
 == Upgrade Notice ==
 
 = 2.6.7 =
+* New : Return calendar - Pickup place minimum days
 * Fixed : Reservation engine texts in Portuguese, Polish, Dutch, Finnish and Estonian (the engine showed them in English)
 
 = 2.6.6 =
