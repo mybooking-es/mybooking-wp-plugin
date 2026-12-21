@@ -10,6 +10,7 @@
 ### Improved
 - My reservation: the signed contract as a document card with its download; no "process completed" alert with the journey (it ignored payment and deposit); the journey lines up with the page blocks.
 - Translations: "Step %1$s of %2$s", "See all the steps" and "See only what is next" in all the plugin languages.
+- Tested up to WordPress 7.2.
 
 ## [2.6.7] - 2026.11.12
 
