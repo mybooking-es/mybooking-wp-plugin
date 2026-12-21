@@ -3,14 +3,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MyBooking Reservation Engine\n"
 "POT-Creation-Date: 2025-12-04 08:38+0100\n"
-"PO-Revision-Date: 2025-12-04 08:43+0100\n"
+"PO-Revision-Date: 2026-12-21 08:38+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.8\n"
+"X-Generator: Poedit 3.9\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-Flags-xgettext: --add-comments=translators:\n"
 "X-Poedit-WPHeader: mybooking-reservation-engine.php\n"
@@ -5230,3 +5230,20 @@ msgstr "https://mybooking.es/"
 msgctxt "tariff_selector"
 msgid "Rate details"
 msgstr "Detalls de les tarifes"
+
+#. translators: %1$s: the number of the current phase, %2$s: the number of phases
+#: mybooking-templates/mybooking-plugin-reservation-steps-tmpl.php:50
+#, php-format
+msgctxt "renting_my_reservation"
+msgid "Step %1$s of %2$s"
+msgstr "Pas %1$s de %2$s"
+
+#: mybooking-templates/mybooking-plugin-reservation-steps-tmpl.php:111
+msgctxt "renting_my_reservation"
+msgid "See all the steps"
+msgstr "Veure tots els passos"
+
+#: mybooking-templates/mybooking-plugin-reservation-steps-tmpl.php:112
+msgctxt "renting_my_reservation"
+msgid "See only what is next"
+msgstr "Veure només el que ve ara"

@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.6.8] - unreleased
+
+### New
+- My reservation: the customer journey. With the mybooking platform that sends it (`/journey`), the page shows a progress bar by phases (data, contract, payment, delivery, return) and each step with its state (done, in review, pending, now, repeat) and, under its text, the button of what can be done (complete data, upload documents, sign, pay, leave the deposit). Without the journey the page stays as before.
+- My reservation: payment and deposit are always open and never shown as "now"; the payment button says what is paid (pending amount, down payment or total) and how much, in the company currency format.
+- My reservation: `?step=documents|signature|payment|deposit` opens that step when it can be done. The notifications use it when the company turns on "Notifications lead to My reservation".
+
+### Improved
+- My reservation: the signed contract as a document card with its download; no "process completed" alert with the journey (it ignored payment and deposit); the journey lines up with the page blocks.
+- Translations: "Step %1$s of %2$s", "See all the steps" and "See only what is next" in all the plugin languages.
+
 ## [2.6.7] - 2026.11.12
 
 ### New

@@ -1629,9 +1629,337 @@ label.full-width select.mb-form-control {
 .mb--steps-wrapper .mb--step a#btn_payment_detail {
   color: var(--mb-accent-color) !important;
 }
+/* mybooking E73-F02: the customer journey, phase by phase (it replaces the steps when the server has it) */
+.mb--journey.mb--steps-wrapper {
+  display: block;
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 8px 22px 14px !important; /* .mb--steps-wrapper sets padding-left: 0 !important */
+  margin-bottom: 1.5rem;
+}
+.mb--journey .mb--journey-phase {
+  padding-top: 14px;
+}
+.mb--journey .mb--journey-phase-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4b5563;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.mb--journey .mb--journey-phase-when {
+  font-weight: 500;
+  text-transform: none;
+}
+.mb--steps-wrapper.mb--journey .mb--step {
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid #f0f1f2;
+  border-radius: 0;
+  width: 100%;
+  padding: 0;
+  color: inherit;
+  font-weight: 400;
+}
+.mb--steps-wrapper.mb--journey .mb--step:after {
+  content: none;
+}
+.mb--steps-wrapper.mb--journey .mb--step a,
+.mb--journey .mb--journey-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 11px 0;
+}
+.mb--journey .mb--journey-dot {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--mb-journey-color);
+  background-color: var(--mb-journey-background);
+}
+.mb--journey .mb--journey-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.mb--journey .mb--journey-title {
+  font-size: 15px;
+  font-weight: 500;
+}
+.mb--journey .mb--journey-note {
+  font-size: 13px;
+  color: #4b5563;
+}
+.mb--journey .mb--journey-reason {
+  color: var(--mb-journey-color);
+}
+.mb--journey .mb--journey-badge {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 12px;
+  color: var(--mb-journey-color);
+  background-color: var(--mb-journey-background);
+}
+.mb--journey .mb--journey-step-done      { --mb-journey-color: #2e7d32; --mb-journey-background: #e8f5e9; }
+.mb--journey .mb--journey-step-in_review { --mb-journey-color: #8a5a00; --mb-journey-background: #fff4d6; }
+/* mybooking E73-F04: what is missing now (data, documents, signature, payment) in warning, like the pending ones */
+.mb--journey .mb--journey-step-pending,
+.mb--journey .mb--journey-step-now       { --mb-journey-color: #c2410c; --mb-journey-background: #ffedd5; }
+/* mybooking E73-F04: "Now" filled, like its segment in the progress bar; "Pending" stays soft */
+.mb--journey .mb--journey-step-now .mb--journey-badge { color: #fff; background-color: #ea7a2e; }
+.mb--journey .mb--journey-step-rejected  { --mb-journey-color: #b71c1c; --mb-journey-background: #fde7e7; }
+.mb--journey .mb--journey-step-locked,
+.mb--journey .mb--journey-step-closed,
+.mb--journey .mb--journey-step-office    { --mb-journey-color: #4b5563; --mb-journey-background: #f1f2f3; }
+.mb--journey-notice strong {
+  display: block;
+}
+/* mybooking E73-F04: the progress bar, one segment per phase (titles on wide screens, "Step 2 of 5" on small) */
+.mb--journey-progress {
+  margin-bottom: 1rem;
+}
+.mb--journey-progress .mb--journey-progress-phases {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mb--journey-progress .mb--journey-progress-phase {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  --mb-journey-color: #9ca3af;
+  --mb-journey-background: #e5e7eb;
+}
+.mb--journey-progress .mb--journey-progress-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background-color: var(--mb-journey-background);
+}
+.mb--journey-progress .mb--journey-progress-title {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mb-journey-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mb--journey-progress .mb--journey-progress-done      { --mb-journey-color: #2e7d32; --mb-journey-background: #2e7d32; }
+.mb--journey-progress .mb--journey-progress-current   { --mb-journey-color: #c2410c; --mb-journey-background: #ea7a2e; }
+.mb--journey-progress .mb--journey-progress-current .mb--journey-progress-title { font-weight: 700; }
+.mb--journey-progress .mb--journey-progress-in_review { --mb-journey-color: #8a5a00; --mb-journey-background: #f5c451; }
+.mb--journey-progress .mb--journey-progress-rejected  { --mb-journey-color: #b71c1c; --mb-journey-background: #e57373; }
+/* Open (something can be done there, like the payment): not grey, it does not have to wait for the previous ones */
+.mb--journey-progress .mb--journey-progress-pending   { --mb-journey-color: #c2410c; --mb-journey-background: #ea7a2e; }
+.mb--journey-progress .mb--journey-progress-pending .mb--journey-progress-bar { opacity: .35; }
+.mb--journey-progress .mb--journey-progress-label {
+  display: none;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #4b5563;
+}
+@media (max-width: 575px) {
+  .mb--journey-progress .mb--journey-progress-title {
+    display: none;
+  }
+  .mb--journey-progress .mb--journey-progress-label {
+    display: block;
+  }
+}
+/* mybooking E73-F04: what can be done, a discreet button below the text of its step */
+.mb--journey .mb--journey-action {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--mb-accent-color);
+  background-color: transparent;
+  border: 1px solid var(--mb-accent-color);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.mb--journey .mb--journey-action:hover {
+  color: #fff;
+  background-color: var(--mb-accent-color);
+}
+/* A step the journey closed (no longer online): its container is not shown */
+.mb--step-container.mb--journey-closed {
+  display: none !important;
+}
+
+/* Documents / signature panel while waiting (journey): a calm box with its icon, title and note */
+.mb--journey-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 6px;
+  padding: 32px 24px;
+  border-radius: 12px;
+  text-align: center;
+  background-color: var(--mb-journey-background);
+}
+.mb--journey-status-dot {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--mb-journey-color);
+  background-color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.mb--journey-status-text strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 1.05em;
+  color: var(--mb-journey-color);
+}
+.mb--journey-status-text span {
+  font-size: 0.92em;
+  color: #4b5563;
+}
+.mb--journey-status.mb--journey-step-done      { --mb-journey-color: #2e7d32; --mb-journey-background: #e8f5e9; }
+.mb--journey-status.mb--journey-step-in_review { --mb-journey-color: #8a5a00; --mb-journey-background: #fff4d6; }
+.mb--journey-status.mb--journey-step-locked,
+.mb--journey-status.mb--journey-step-office,
+.mb--journey-status.mb--journey-step-closed,
+.mb--journey-status.mb--journey-step-not_applicable { --mb-journey-color: #4b5563; --mb-journey-background: #f1f2f3; }
+
+/* The data that is missing (journey), or a field with an error: label, asterisk and border in red */
+.mb-form-group--missing label,
+.mb-form-group:has(input.error, select.error, textarea.error) > label:not(.error) {
+  color: var(--mb-danger-color);
+}
+.mb-form-group--missing .mb-form-control,
+.mb-form-group--missing select,
+.mb-form-group--missing input {
+  border-color: var(--mb-danger-color) !important;
+}
+/* Folded: only the phase of now; "see all the steps" unfolds the rest */
+.mb--journey .mb--journey-phase-folded {
+  display: none;
+}
+.mb--journey.mb--journey-expanded .mb--journey-phase-folded {
+  display: block;
+}
+.mb--journey .mb--journey-toggle {
+  display: block;
+  margin: 12px auto 0;
+  padding: 4px 12px;
+  background: none;
+  border: 0;
+  color: var(--mb-accent-color);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mb--journey .mb--journey-toggle-less,
+.mb--journey.mb--journey-expanded .mb--journey-toggle-more {
+  display: none;
+}
+.mb--journey.mb--journey-expanded .mb--journey-toggle-less {
+  display: inline;
+}
 .mb--step-container {
   display: none;
 }
 .mb--step-container.mb--active {
   display: block;
+}
+
+/* mybooking E73-F04: signed contract, a document card with its download */
+.mb--signed-contract {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #c8e6c9;
+  border-radius: 10px;
+  background-color: #f3faf3;
+}
+.mb--signed-contract .mb--signed-contract-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  background-color: #2e7d32;
+}
+.mb--signed-contract .mb--signed-contract-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 180px;
+}
+.mb--signed-contract .mb--signed-contract-text strong {
+  font-size: 16px;
+  color: #1b5e20;
+}
+.mb--signed-contract .mb--signed-contract-text span {
+  font-size: 13px;
+  color: #4b5563;
+}
+.mb--signed-contract .mb--signed-contract-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid #2e7d32;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2e7d32;
+  background-color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mb--signed-contract .mb--signed-contract-download:hover,
+.mb--signed-contract .mb--signed-contract-download:focus {
+  color: #fff;
+  background-color: #2e7d32;
+  text-decoration: none;
+}
+@media (max-width: 575px) {
+  .mb--signed-contract .mb--signed-contract-download {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* mybooking E73-F04: the journey sits in the column of the page; without the padding of its own row and column it
+   lines up with the blocks below and with the sidebar */
+#mybooking_reservation_journey > .mb-row-flex > [class*="mb-col-"] {
+  padding: 0;
 }

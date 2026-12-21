@@ -22,12 +22,15 @@ if ( ! defined( 'ABSPATH' ) ) exit;
            booking.contract_errors && Object.keys(booking.contract_errors).length > 0) { %>
       <div class="mb-alert danger mb--txt-align_left">
         <strong><?php echo esc_html_x( 'Please fill in all the required fields', 'renting_my_reservation', 'mybooking-reservation-engine') ?></strong>
-        <br><br>
-        <ul>
-          <% Object.keys(booking.contract_errors).forEach(function(key) { %>
-            <li><%= booking.contract_errors[key] %></li>
-          <% }); %>
-        </ul>
+        <% if (typeof journey === 'undefined' || !journey) { %>
+          <!-- With the journey the missing fields are marked in the form -->
+          <br><br>
+          <ul>
+            <% Object.keys(booking.contract_errors).forEach(function(key) { %>
+              <li><%= booking.contract_errors[key] %></li>
+            <% }); %>
+          </ul>
+        <% } %>
       </div>
     <% } %>
 
