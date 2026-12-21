@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MyBooking Reservation Engine\n"
 "POT-Creation-Date: 2025-12-04 08:38+0100\n"
-"PO-Revision-Date: 2026-03-31 14:53+0200\n"
+"PO-Revision-Date: 2026-12-21 08:38+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: fi_FI\n"
@@ -5338,3 +5338,20 @@ msgstr "https://mybooking.es/"
 msgctxt "tariff_selector"
 msgid "Rate details"
 msgstr "Tariffitiedot"
+
+#. translators: %1$s: the number of the current phase, %2$s: the number of phases
+#: mybooking-templates/mybooking-plugin-reservation-steps-tmpl.php:50
+#, php-format
+msgctxt "renting_my_reservation"
+msgid "Step %1$s of %2$s"
+msgstr "Vaihe %1$s / %2$s"
+
+#: mybooking-templates/mybooking-plugin-reservation-steps-tmpl.php:111
+msgctxt "renting_my_reservation"
+msgid "See all the steps"
+msgstr "Näytä kaikki vaiheet"
+
+#: mybooking-templates/mybooking-plugin-reservation-steps-tmpl.php:112
+msgctxt "renting_my_reservation"
+msgid "See only what is next"
+msgstr "Näytä vain seuraava"

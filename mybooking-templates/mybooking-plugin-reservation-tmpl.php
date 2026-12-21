@@ -25,10 +25,17 @@ if ( ! defined( 'ABSPATH' ) ) exit;
   <div class="mb-row-flex">
     <% if (showReservationForm) { %>
       <div class="mb-col-md-6 mb-col-lg-8">
+        <% if (typeof journey !== 'undefined' && journey) { %>
+          <%/* mybooking E73-F02: the customer journey goes here (script_reservation_steps), so the sidebar takes the whole height */%>
+          <div id="mybooking_reservation_journey"></div>
+        <% } %>
         <div class="mb-section mb--steps-container-wrapper">
+          <%/* mybooking E73-F04: with the journey the state is in its steps (payment and deposit included), so no "completed" alert */%>
+          <% if (!(typeof journey !== 'undefined' && journey)) { %>
           <div class="alert alert-success" <% if (!booking.required_data_completed || !booking.customer_documents_uploaded || !booking.contract_signed) { %>style="display: none;"<% } %> style="margin-bottom: 1rem;">
             <?php echo esc_html_x( 'Thanks, the process has been completed successfully', 'renting_my_reservation', 'mybooking-reservation-engine' ) ?>
           </div>
+          <% } %>
 
           <div id="reservation_customer_container" class="mb--step-container <% if (!booking.required_data_completed || !booking.engine_sign_contract) { %>mb--active<% } %>">
             <!-- // Customer extra data form -->

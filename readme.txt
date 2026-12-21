@@ -3,7 +3,7 @@ Donate link: https://mybooking.es/
 Tags: online booking system, booking system, online booking engine, booking engine, car rental reservation
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 2.6.7
+Stable tag: 2.6.8
 Requires PHP: 7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -115,6 +115,12 @@ Yes, mybooking plugin can connect to Paypal, Redsys, Payment Addons, Cecebank an
 14. Transfer summary page
 
 == Changelog ==
+
+= 2.6.8 =
+* New : My reservation - The customer journey: progress bar, phases and steps with their state, and the action of each step under its text (needs the mybooking platform with the journey; without it the page stays as before)
+* New : My reservation - Payment and deposit always open, never pressed as "now"; the payment button says what is paid (pending, down payment or total) and how much
+* New : My reservation - Open a step from the link (?step=documents, signature, payment or deposit)
+* Improved : My reservation - Signed contract as a document card with its download
 
 = 2.6.7 =
 * New : Return calendar - Pickup place minimum days
@@ -593,6 +599,9 @@ Yes, mybooking plugin can connect to Paypal, Redsys, Payment Addons, Cecebank an
 * First release.
 
 == Upgrade Notice ==
+
+= 2.6.8 =
+* My reservation with the customer journey. Update before turning on "Notifications lead to My reservation" in mybooking
 
 = 2.6.7 =
 * New : Return calendar - Pickup place minimum days
