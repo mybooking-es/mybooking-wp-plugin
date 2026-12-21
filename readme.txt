@@ -2,7 +2,7 @@
 Donate link: https://mybooking.es/
 Tags: online booking system, booking system, online booking engine, booking engine, car rental reservation
 Requires at least: 5.9
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 2.6.8
 Requires PHP: 7.2
 License: GPLv2 or later
@@ -121,6 +121,7 @@ Yes, mybooking plugin can connect to Paypal, Redsys, Payment Addons, Cecebank an
 * New : My reservation - Payment and deposit always open, never pressed as "now"; the payment button says what is paid (pending, down payment or total) and how much
 * New : My reservation - Open a step from the link (?step=documents, signature, payment or deposit)
 * Improved : My reservation - Signed contract as a document card with its download
+* Improved : Tested up to WordPress 7.2
 
 = 2.6.7 =
 * New : Return calendar - Pickup place minimum days
