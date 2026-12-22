@@ -19,6 +19,25 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
     }
 
+    /** Resolve the settings tab for both the screen and its assets. */
+    public static function get_active_tab() {
+      if ( ! isset( $_GET['settingstabs_wponce'], $_GET['tab'] )
+           || ! is_string( $_GET['settingstabs_wponce'] )
+           || ! is_string( $_GET['tab'] )
+           || ! wp_verify_nonce( $_GET['settingstabs_wponce'], 'settings_tab' ) ) {
+        return 'connection_options';
+      }
+
+      $tab = sanitize_text_field( wp_unslash( $_GET['tab'] ) );
+      $tabs = array(
+        'connection_options', 'configuration_options', 'renting_options', 'transfer_options',
+        'activities_options', 'google_api_places_options', 'contact_form', 'complements_options',
+        'css_options', 'checkout_form_builder',
+      );
+
+      return in_array( $tab, $tabs, true ) ? $tab : 'connection_options';
+    }
+
 		// == Settings Page
 
 		/**
@@ -72,6 +91,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 		 * https://developer.wordpress.org/reference/functions/do_settings_fields/
 		 */
 		public function mybooking_plugin_settings_page() {
+			$active_tab = self::get_active_tab();
 		?>
 		  <div class="wrap">
 		  	  <h1>
@@ -81,7 +101,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 						<?php echo esc_html_x( 'Welcome to the settings page. After the initial configuration, this page will allow you to update some configurations that may change over time or add advanced modules and plugins.', 'settings_context', 'mybooking-reservation-engine' ) ?>
 					</p>
 
-					<?php settings_errors(); ?>
+					<?php if ( $active_tab !== 'checkout_form_builder' ) { settings_errors(); } ?>
 
 					<!-- Buttons -->
 					<h2>
@@ -95,23 +115,6 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 						<?php echo esc_html_x( 'Components', 'settings_context', 'mybooking-reservation-engine' ) ?>
 					</a>
 					<hr />
-
-					<!-- Tabs -->
-					<?php
-					    $active_tab = 'connection_options';
-							if (isset( $_GET[ 'settingstabs_wponce']) && wp_verify_nonce( $_GET['settingstabs_wponce'], 'settings_tab' )) {
-								if ( isset( $_GET[ 'tab' ] ) ) { 
-									$active_tab = sanitize_text_field( wp_unslash( $_GET[ 'tab' ] ) );
-									$tabs = array('connection_options', 'configuration_options', 'renting_options', 'transfer_options',
-																'activities_options', 'google_api_places_options', 'contact_form', 'complements_options',
-																'css_options', 'checkout_form_builder');
-									if ( !in_array( $active_tab, $tabs) ) {
-										$active_tab = 'connection_options';
-									}
-								}
-							}
-
-	        ?>
 
 	        <?php
 	           $settings = (array) get_option("mybooking_plugin_settings_configuration");
@@ -262,39 +265,43 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 							$cf_engine_required     = MyBookingAccountSettings::get_engine_required( $cf_profile );
 							$cf_title_preset_keys   = array_keys( mybooking_checkout_form_section_title_presets() );
 
-							echo '<br /><div class="postbox"><div class="inside">';
-							echo wp_kses_post( _x(
-								'<p>Build your <b>checkout form</b> from section templates. Use <b>Configure</b> to choose or move fields, then arrange sections, rows and fields as needed. Fields marked with <strong>*</strong> are required and cannot be removed.</p>',
-								'checkout_form_builder', 'mybooking-reservation-engine'
-							) );
-							echo '</div></div><hr />';
-
 							settings_fields('mybooking_plugin_settings_group_checkout_form');
 							?>
-							<div id="mybooking-checkout-form-builder"
-								 data-config="<?php echo esc_attr( wp_json_encode( $cf_config ) ); ?>"
-								 data-fields="<?php echo esc_attr( wp_json_encode( $cf_available ) ); ?>"
-								 data-langs="<?php echo esc_attr( wp_json_encode( $cf_langs ) ); ?>"
-								 data-default-lang="<?php echo esc_attr( $cf_default_lang ); ?>"
-								 data-default-config="<?php echo esc_attr( wp_json_encode( MyBookingCheckoutFormConfig::get_default() ) ); ?>"
-								 data-section-templates="<?php echo esc_attr( wp_json_encode( mybooking_checkout_form_section_templates() ) ); ?>"
-								 data-profile="<?php echo esc_attr( wp_json_encode( $cf_profile ) ); ?>"
-								 data-profile-preferences="<?php echo esc_attr( wp_json_encode( $cf_profile_prefs ) ); ?>"
-								 data-engine-required="<?php echo esc_attr( wp_json_encode( $cf_engine_required ) ); ?>"
-								 data-title-presets="<?php echo esc_attr( wp_json_encode( $cf_title_preset_keys ) ); ?>">
-								<p class="description">
-									<?php echo esc_html_x( 'The form constructor requires JavaScript. Please enable JavaScript in your browser.', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?>
-								</p>
-							</div>
-							<input type="hidden"
-								   name="mybooking_checkout_form_config"
-								   id="mybooking-checkout-form-config-input"
-								   value="<?php echo esc_attr( wp_json_encode( $cf_config ) ); ?>" />
-							<div class="mbcf-builder-actions">
-								<?php submit_button( null, 'primary', 'submit', false ); ?>
-								<button type="button" id="mbcf-reset-default" class="button button-secondary">
-									<?php echo esc_html_x( 'Reset to default', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?>
-								</button>
+							<div class="mbcf-settings">
+								<header class="mbcf-settings__header">
+									<p><?php echo esc_html_x( 'Mybooking Settings', 'settings_context', 'mybooking-reservation-engine' ); ?></p>
+									<h2><?php echo esc_html_x( 'Checkout Form', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?></h2>
+									<?php echo wp_kses_post( _x(
+										'<p>Build your <b>checkout form</b> from section templates. Use <b>Configure</b> to choose or move fields, then arrange sections, rows and fields as needed. Fields marked with <strong>*</strong> are required and cannot be removed.</p>',
+										'checkout_form_builder', 'mybooking-reservation-engine'
+									) ); ?>
+								</header>
+								<?php settings_errors(); ?>
+								<div class="mbcf-builder-actions">
+									<?php submit_button( null, 'primary', 'submit', false ); ?>
+									<button type="button" id="mbcf-reset-default" class="button button-secondary">
+										<?php echo esc_html_x( 'Reset to default', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?>
+									</button>
+								</div>
+								<div id="mybooking-checkout-form-builder"
+									 data-config="<?php echo esc_attr( wp_json_encode( $cf_config ) ); ?>"
+									 data-fields="<?php echo esc_attr( wp_json_encode( $cf_available ) ); ?>"
+									 data-langs="<?php echo esc_attr( wp_json_encode( $cf_langs ) ); ?>"
+									 data-default-lang="<?php echo esc_attr( $cf_default_lang ); ?>"
+									 data-default-config="<?php echo esc_attr( wp_json_encode( MyBookingCheckoutFormConfig::get_default() ) ); ?>"
+									 data-section-templates="<?php echo esc_attr( wp_json_encode( mybooking_checkout_form_section_templates() ) ); ?>"
+									 data-profile="<?php echo esc_attr( wp_json_encode( $cf_profile ) ); ?>"
+									 data-profile-preferences="<?php echo esc_attr( wp_json_encode( $cf_profile_prefs ) ); ?>"
+									 data-engine-required="<?php echo esc_attr( wp_json_encode( $cf_engine_required ) ); ?>"
+									 data-title-presets="<?php echo esc_attr( wp_json_encode( $cf_title_preset_keys ) ); ?>">
+									<p class="description">
+										<?php echo esc_html_x( 'The form constructor requires JavaScript. Please enable JavaScript in your browser.', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?>
+									</p>
+								</div>
+								<input type="hidden"
+									   name="mybooking_checkout_form_config"
+									   id="mybooking-checkout-form-config-input"
+									   value="<?php echo esc_attr( wp_json_encode( $cf_config ) ); ?>" />
 							</div>
 							<?php
 						}

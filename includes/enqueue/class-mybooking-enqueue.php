@@ -48,8 +48,26 @@ if ( ! defined( 'ABSPATH' ) ) exit;
       }
 
       if ( $screen->id == "toplevel_page_mybooking-plugin-configuration") {
+        $style_path = '/admin-assets/styles/mybooking-plugin-setting.css';
+        $style_file = dirname( __DIR__, 2 ) . $style_path;
+        $style_modified_at = is_file( $style_file ) ? filemtime( $style_file ) : false;
+        $style_version = $style_modified_at ? (string) $style_modified_at : $this->version;
+
         wp_enqueue_style( 'mybooking_wp_admin_css',
-                          plugins_url('/admin-assets/styles/mybooking-plugin-setting.css', dirname( __DIR__ ) ) );
+                          plugins_url( $style_path, dirname( __DIR__ ) ),
+                          array(),
+                          $style_version );
+
+        if ( MyBookingPluginSettings::get_active_tab() === 'checkout_form_builder' ) {
+          $checkout_style = '/admin-assets/styles/mybooking-checkout-builder.css';
+          $checkout_file = dirname( __DIR__, 2 ) . $checkout_style;
+          $checkout_modified_at = is_file( $checkout_file ) ? filemtime( $checkout_file ) : false;
+
+          wp_enqueue_style( 'mybooking_wp_checkout_builder_css',
+                            plugins_url( $checkout_style, dirname( __DIR__ ) ),
+                            array( 'mybooking_wp_admin_css' ),
+                            $checkout_modified_at ? (string) $checkout_modified_at : $this->version );
+        }
       }
 
     }

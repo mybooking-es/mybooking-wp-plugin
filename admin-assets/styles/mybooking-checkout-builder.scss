@@ -1,0 +1,514 @@
+// Adjust the checkout builder palette and sizing here, then compile this file to mybooking-checkout-builder.css.
+$brand: #326e44;
+$brand-hover: #265533;
+$brand-dark: #1b3d25;
+$brand-light: #f0fbe8;
+$brand-muted: #e1f5d4;
+$surface: #fff;
+$canvas: #f4f6f9;
+$surface-alt: #f8fafc;
+$surface-hover: #f1f5f9;
+$ink: #0f172a;
+$muted: #475569;
+$line: #e5e7eb;
+$control-line: #cbd5e1;
+$focus: $brand;
+$success-text: #14532d;
+$success-bg: #eef8f1;
+$success-line: #c3e6cf;
+$warning-text: #7c3d0a;
+$warning-bg: #fdf7e8;
+$warning-line: #f0dca4;
+$danger-text: #8b1a1a;
+$danger-bg: #fdf1f0;
+$danger-line: #f3c9c4;
+$danger-fill: #c62828;
+$info-text: #1e40af;
+$info-bg: #eef4fd;
+$info-line: #c6dbf7;
+$radius-control: 7px;
+$radius-panel: 14px;
+$control-height: 34px;
+$touch-height: 44px;
+$sidebar-width: 312px;
+$stack-at: 960px;
+$mobile-at: 600px;
+
+@font-face {
+	font-family: "MyBooking Open Sans";
+	src: url("../fonts/open-sans-latin.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: "MyBooking Open Sans";
+	src: url("../fonts/open-sans-latin-ext.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+	font-family: "MyBooking Open Sans";
+	src: url("../fonts/open-sans-cyrillic.woff2") format("woff2");
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@mixin panel {
+	background: $surface;
+	border: 1px solid $line;
+	border-radius: $radius-panel;
+}
+
+@mixin notice($background, $border, $color) {
+	background: $background;
+	border: 1px solid $border;
+	border-radius: $radius-control;
+	color: $color;
+	box-shadow: none;
+}
+
+.mbcf-settings,
+body:has(.mbcf-settings) .mybooking-admin-modal {
+	font-family: "MyBooking Open Sans", "Open Sans", "Helvetica Neue", Arial, sans-serif;
+	font-size: 14px;
+	line-height: 1.5;
+	color: $ink;
+
+	:where(button, input, select, textarea) {
+		font-family: inherit;
+	}
+
+	.button {
+		min-height: $control-height;
+		padding: 6px 13px;
+		border: 1px solid $control-line;
+		border-radius: $radius-control;
+		background: $surface;
+		color: $muted;
+		font-family: inherit;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1.5;
+		box-shadow: none;
+	}
+
+	.button:hover:not(:disabled) {
+		border-color: $brand;
+		background: $surface-hover;
+		color: $brand-dark;
+	}
+
+	.button.button-primary {
+		border-color: $brand;
+		background: $brand;
+		color: $surface;
+
+		&:hover:not(:disabled) {
+			border-color: $brand-dark;
+			background: $brand-dark;
+			color: $surface;
+		}
+	}
+
+	.button:disabled {
+		border-color: $line !important;
+		background: $surface-alt !important;
+		color: $muted !important;
+		opacity: .65;
+	}
+
+	.button-link {
+		color: $brand;
+		text-decoration: none;
+
+		&:hover {
+			color: $brand-dark;
+			text-decoration: underline;
+		}
+	}
+
+	:is(a, button, input, select, textarea):focus-visible {
+		outline: 2px solid $focus;
+		outline-offset: 2px;
+		box-shadow: none;
+	}
+}
+
+.mbcf-settings {
+	container-type: inline-size;
+	box-sizing: border-box;
+	margin-block: 16px 24px;
+	padding: clamp(12px, 2vw, 24px);
+	border: 1px solid $line;
+	border-radius: $radius-panel;
+	background: $canvas;
+
+	&__header {
+		margin-bottom: 16px;
+		padding: clamp(18px, 3vw, 32px);
+		border-radius: $radius-panel;
+		background: $brand-dark;
+		color: $surface;
+
+		> p:first-child {
+			margin: 0 0 6px;
+			color: $brand-muted;
+			font-size: 13px;
+			font-weight: 600;
+		}
+
+		h2 {
+			margin: 0;
+			padding: 0;
+			color: inherit;
+			font-size: clamp(24px, 3vw, 34px);
+			font-weight: 700;
+			line-height: 1.2;
+		}
+
+		> p:last-child {
+			max-width: 68ch;
+			margin: 10px 0 0;
+			color: $brand-light;
+			font-size: 14px;
+			line-height: 1.55;
+		}
+	}
+
+	.mbcf-builder-actions {
+		@include panel;
+		position: static;
+		justify-content: flex-end;
+		gap: 8px 12px;
+		margin: 0 0 16px;
+		padding: 14px 16px;
+
+		#mbcf-reset-default {
+			border-color: transparent;
+			background: transparent;
+			color: $brand;
+		}
+	}
+
+	.mbcf-layout {
+		gap: 16px;
+	}
+
+	#mbcf-sections {
+		gap: 16px;
+	}
+
+	.mbcf-form-area {
+		width: 100%;
+	}
+
+	.mbcf-builder-sidebar {
+		flex-basis: clamp(270px, 27%, $sidebar-width);
+		width: clamp(270px, 27%, $sidebar-width);
+		gap: 16px;
+	}
+
+	.mbcf-section,
+	.mbcf-sidebar-panel {
+		@include panel;
+		margin: 0;
+		box-shadow: none;
+	}
+
+	.mbcf-sidebar-panel {
+		padding: 18px 16px;
+	}
+
+	.mbcf-section-header,
+	.mbcf-section-footer {
+		margin: 0;
+		padding: 12px 16px;
+		background: $surface;
+		border: 0;
+		border-radius: inherit;
+	}
+
+	.mbcf-section-header {
+		align-items: center;
+	}
+
+	.mbcf-section-meta-cols {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	}
+
+	.mbcf-section-card {
+		padding: 3px 4px;
+		border: 0;
+		background: transparent;
+	}
+
+	.mbcf-section-card--title .mbcf-section-card__text {
+		color: $ink;
+		font-size: 17px;
+		font-weight: 600;
+	}
+
+	.mbcf-section-card--subtitle .mbcf-section-card__text,
+	.mbcf-section-card__text--muted,
+	.mbcf-slot-hint {
+		color: $muted;
+	}
+
+	.mbcf-sidebar-panel__title {
+		margin: 0 0 12px;
+		padding: 0;
+		border: 0;
+		color: $ink;
+		font-size: 18px;
+		font-weight: 600;
+	}
+
+	.mbcf-rows {
+		padding: 0 16px;
+		gap: 8px;
+	}
+
+	.mbcf-row,
+	.mbcf-row-slots {
+		min-width: 0;
+		gap: 8px;
+	}
+
+	.mbcf-slot {
+		box-sizing: border-box;
+		min-width: 0;
+		min-height: 48px;
+		border-radius: $radius-control;
+	}
+
+	.mbcf-slot--filled {
+		padding: 8px 9px;
+		border-color: $line;
+		background: $surface;
+	}
+
+	.mbcf-slot--empty {
+		border: 1px dashed $control-line;
+		background: $surface-alt;
+		color: $muted;
+	}
+
+	.mbcf-slot.mbcf-drag-over,
+	.mbcf-row-placeholder,
+	.mbcf-section-placeholder {
+		border-color: $brand;
+		background: $brand-light;
+	}
+
+	.mbcf-field-label {
+		color: $ink;
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	.mbcf-section-handle,
+	.mbcf-row-handle,
+	.mbcf-drag-handle,
+	.mbcf-locked,
+	.mbcf-section-protected {
+		color: $muted;
+	}
+
+	.mbcf-add-row.button {
+		border-color: transparent;
+		background: transparent;
+		color: $brand;
+	}
+
+	.mbcf-remove-row,
+	.mbcf-remove-field,
+	.mbcf-section-card__remove-btn {
+		color: $danger-text;
+
+		&:hover {
+			color: $danger-fill;
+		}
+	}
+
+	.mbcf-profile-info,
+	.mbcf-tpl-card,
+	.mbcf-field-settings,
+	.mbcf-section-title-editor,
+	.mbcf-section-subtitle-editor {
+		border-color: $line;
+		border-radius: $radius-control;
+		background: $surface-alt;
+	}
+
+	.mbcf-tpl-card {
+		padding: 10px 12px;
+	}
+
+	.mbcf-profile-info {
+		background: $success-bg;
+		color: $success-text;
+	}
+
+	.mbcf-profile-unavailable,
+	.mbcf-badge--required-forced,
+	.mbcf-slot-tag--required {
+		background: $warning-bg;
+		color: $warning-text;
+	}
+
+	.mbcf-profile-info-label,
+	.mbcf-tpl-card__notice,
+	.mbcf-tpl-field-status {
+		color: $muted;
+	}
+
+	.mbcf-badge--tel,
+	.mbcf-slot-tag--label,
+	.mbcf-slot-tag--title,
+	.mbcf-slot-tag--subtitle,
+	.mbcf-lang-pill--set,
+	.mbcf-slot-tag .mbcf-lang-pill--set {
+		background: $success-bg;
+		color: $success-text;
+	}
+
+	.mbcf-badge--date,
+	.mbcf-slot-tag--placeholder {
+		background: $info-bg;
+		color: $info-text;
+	}
+
+	.mbcf-lang-tab--active {
+		border-color: $brand;
+		background: $surface;
+		color: $brand;
+	}
+
+	input[type="text"],
+	select,
+	textarea {
+		box-sizing: border-box;
+		max-width: 100%;
+		min-height: $control-height;
+		border-color: $control-line;
+		border-radius: $radius-control;
+		background-color: $surface;
+		color: $ink;
+		font-size: 13px;
+	}
+
+	input:is([type="checkbox"], [type="radio"]):checked {
+		border-color: $brand;
+	}
+
+	input[type="radio"]:checked::before {
+		background-color: $brand;
+	}
+
+	.notice {
+		@include notice($info-bg, $info-line, $info-text);
+		margin: 0 0 16px;
+	}
+
+	.notice-success {
+		@include notice($success-bg, $success-line, $success-text);
+	}
+
+	.notice-warning,
+	.mbcf-reset-notice {
+		@include notice($warning-bg, $warning-line, $warning-text);
+	}
+
+	.notice-error {
+		@include notice($danger-bg, $danger-line, $danger-text);
+	}
+}
+
+body:has(.mbcf-settings) .mybooking-admin-modal {
+	border: 1px solid $line;
+	border-radius: $radius-panel;
+
+	.mybooking-admin-modal__header,
+	.mybooking-admin-modal__actions {
+		border-color: $line;
+	}
+
+	.mybooking-admin-modal__title,
+	.mybooking-admin-modal__body p {
+		color: $ink;
+	}
+
+	.mybooking-admin-modal__confirm {
+		border-color: $brand;
+		background: $brand;
+		color: $surface;
+
+		&:hover {
+			border-color: $brand-hover;
+			background: $brand-hover;
+			color: $surface;
+		}
+	}
+
+	&[data-variant="danger"] .mybooking-admin-modal__confirm {
+		border-color: $danger-fill;
+		background: $danger-fill;
+	}
+}
+
+@container (max-width: #{$stack-at}) {
+	.mbcf-settings .mbcf-layout {
+		flex-direction: column;
+	}
+
+	.mbcf-settings .mbcf-builder-sidebar {
+		position: static;
+		flex: none;
+		width: 100%;
+		max-height: none;
+		overflow: visible;
+		scrollbar-gutter: auto;
+	}
+}
+
+@container (max-width: #{$mobile-at}) {
+	.mbcf-settings {
+		.mbcf-builder-actions {
+			justify-content: flex-start;
+		}
+
+		.mbcf-section-meta-cols {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.mbcf-section-header,
+		.mbcf-section-footer {
+			padding-inline: 10px;
+		}
+
+		.mbcf-rows {
+			padding-inline: 10px;
+		}
+
+		.mbcf-row-slots--2col {
+			flex-direction: column;
+		}
+
+		.button {
+			min-height: $touch-height;
+		}
+
+		.mbcf-field-label {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+	}
+}
