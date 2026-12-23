@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
       $tabs = array(
         'connection_options', 'configuration_options', 'renting_options', 'transfer_options',
         'activities_options', 'google_api_places_options', 'contact_form', 'complements_options',
-        'css_options', 'checkout_form_builder',
+        'css_options', 'checkout_form_builder', 'generated_content',
       );
 
       return in_array( $tab, $tabs, true ) ? $tab : 'connection_options';
@@ -92,191 +92,144 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 		 */
 		public function mybooking_plugin_settings_page() {
 			$active_tab = self::get_active_tab();
-		?>
-		  <div class="wrap">
-		  	  <h1>
-						<?php echo esc_html_x( 'Mybooking Settings', 'settings_context', 'mybooking-reservation-engine' ) ?>
-					</h1>
-					<p>
-						<?php echo esc_html_x( 'Welcome to the settings page. After the initial configuration, this page will allow you to update some configurations that may change over time or add advanced modules and plugins.', 'settings_context', 'mybooking-reservation-engine' ) ?>
-					</p>
+			$is_checkout = $active_tab === 'checkout_form_builder';
+			$settings = (array) get_option( 'mybooking_plugin_settings_configuration' );
+			$renting = trim( (string) ( $settings['mybooking_plugin_settings_renting_selector'] ?? '' ) ) === '1';
+			$activities = trim( (string) ( $settings['mybooking_plugin_settings_activities_selector'] ?? '' ) ) === '1';
+			$transfer = trim( (string) ( $settings['mybooking_plugin_settings_transfer_selector'] ?? '' ) ) === '1';
+			$google_api_places = trim( (string) ( $settings['mybooking_plugin_settings_google_api_places_selector'] ?? '' ) ) === '1';
 
-					<?php if ( $active_tab !== 'checkout_form_builder' ) { settings_errors(); } ?>
+			$tabs = array(
+				'connection_options' => array(
+					'title' => _x( 'Connection', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => true,
+					'description' => _x('<p>Set up your <b>Mybooking</b> account.</p>', 'settings_context', 'mybooking-reservation-engine' ),
+					'group' => 'mybooking_plugin_settings_group_connection',
+					'section' => 'mybooking_plugin_settings_section_connection',
+				),
+				'renting_options' => array(
+					'title' => _x( 'Renting or Accommodation', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => $renting,
+					'description' => _x('<p>Configure the <b>renting/accommodation</b> module. It is done during the onboarding process but you can change the settings.</p>', 'settings_context', 'mybooking-reservation-engine' ),
+					'group' => 'mybooking_plugin_settings_group_renting',
+					'section' => 'mybooking_plugin_settings_section_renting',
+				),
+				'checkout_form_builder' => array(
+					'title' => _x( 'Checkout Form', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+					'visible' => $renting || $activities,
+					'description' => _x( '<p>Build your <b>checkout form</b> from section templates. Use <b>Configure</b> to choose or move fields, then arrange sections, rows and fields as needed. Fields marked with <strong>*</strong> are required and cannot be removed.</p>', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+				),
+				'activities_options' => array(
+					'title' => _x( 'Activities or Appointments', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => $activities,
+					'description' => _x('<p>Configure the <b>activities/appointment</b> module. It is done during the onboarding process but you can change the settings.</p>', 'settings_context', 'mybooking-reservation-engine' ),
+					'group' => 'mybooking_plugin_settings_group_activities',
+					'section' => 'mybooking_plugin_settings_section_activities',
+				),
+				'transfer_options' => array(
+					'title' => _x( 'Transfer', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => $transfer,
+					'description' => _x('<p>Configure the <b>transfer</b> module. It is done during the onboarding process but you can change the settings.</p>', 'settings_context', 'mybooking-reservation-engine' ),
+					'group' => 'mybooking_plugin_settings_group_transfer',
+					'section' => 'mybooking_plugin_settings_section_transfer',
+				),
+				'contact_form' => array(
+					'title' => _x( 'Contact Form', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => true,
+					'description' => _x('<p>Use <b>Google Captcha</b> to protect your contact forms from spam.</p>', 'settings_context', 'mybooking-reservation-engine' ),
+					'group' => 'mybooking_plugin_settings_group_contact_form',
+					'section' => 'mybooking_plugin_settings_section_contact_form',
+				),
+				'complements_options' => array(
+					'title' => _x( 'Complements', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => true,
+					'description' => _x('<p>Use this basic complements to help you <b>improve</b> your reservations site.</p>', 'settings_context', 'mybooking-reservation-engine' ),
+					'group' => 'mybooking_plugin_settings_group_complements',
+					'section' => 'mybooking_plugin_settings_section_complements',
+				),
+				'configuration_options' => array(
+					'title' => _x( 'Integration', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => $renting,
+					'description' => _x('<p>Integrate reservation process with <b>third party</b> tools.</p>', 'settings_context', 'mybooking-reservation-engine' ),
+					'group' => 'mybooking_plugin_settings_group_configuration',
+					'section' => 'mybooking_plugin_settings_section_configuration',
+				),
+				'google_api_places_options' => array(
+					'title' => _x( 'Google Api Places', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => $google_api_places,
+					'description' => _x('<p>Use <b>Google Api Places</b> to control delivery and collection custom address.</p>', 'settings_context', 'mybooking-reservation-engine' ),
+					'group' => 'mybooking_plugin_settings_group_google_api_places',
+					'section' => 'mybooking_plugin_settings_section_google_api_places',
+				),
+				'css_options' => array(
+					'title' => _x( 'Advanced', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => true,
+					'description' => _x('<p><b>Compatibility</b> settings for devolopers. Set up if you find any conflict with this JS libraries.</p>', 'settings_context', 'mybooking-reservation-engine' ),
+					'group' => 'mybooking_plugin_settings_group_css',
+					'section' => 'mybooking_plugin_settings_css',
+				),
+				'generated_content' => array(
+					'title' => _x( 'Pages and components', 'settings_context', 'mybooking-reservation-engine' ),
+					'visible' => true,
+				),
+			);
+			$tab = $tabs[ $active_tab ];
+			$is_generated_content = $active_tab === 'generated_content';
+			$settings_label = _x( 'Mybooking Settings', 'settings_context', 'mybooking-reservation-engine' );
+			?>
+			<div class="wrap mybooking-settings">
+				<header class="mybooking-settings__header">
+					<p><?php echo esc_html( $settings_label ); ?></p>
+					<h1><?php echo esc_html( $tab['title'] ); ?></h1>
+					<?php echo wp_kses_post( $tab['description'] ?? '' ); ?>
+				</header>
 
-					<!-- Buttons -->
-					<h2>
-						<?php echo esc_html_x( 'Generated pages and components', 'settings_context', 'mybooking-reservation-engine' ) ?>
-					</h2>
-					<a href="<?php esc_attr(menu_page_url('mybooking-onboarding-pages'))?>">
-						<?php echo esc_html_x( 'Pages', 'settings_context', 'mybooking-reservation-engine' ) ?>
-					</a>
-					&nbsp;
-					<a href="<?php esc_attr(menu_page_url('mybooking-onboarding-components'))?>">
-						<?php echo esc_html_x( 'Components', 'settings_context', 'mybooking-reservation-engine' ) ?>
-					</a>
-					<hr />
+				<nav class="nav-tab-wrapper" aria-label="<?php echo esc_attr( $settings_label ); ?>">
+					<?php foreach ( $tabs as $tab_id => $item ) : ?>
+						<?php if ( ! $item['visible'] ) { continue; } ?>
+						<?php
+						$url = wp_nonce_url( admin_url( 'options.php?page=mybooking-plugin-configuration&tab=' . $tab_id ), 'settings_tab', 'settingstabs_wponce' );
+						$is_active = $tab_id === $active_tab;
+						?>
+						<a href="<?php echo esc_url( $url ); ?>" class="nav-tab<?php echo $is_active ? ' nav-tab-active' : ''; ?>"<?php if ( $is_active ) { echo ' aria-current="page"'; } ?>>
+							<?php echo esc_html( $item['title'] ); ?>
+						</a>
+					<?php endforeach; ?>
+				</nav>
 
-	        <?php
-	           $settings = (array) get_option("mybooking_plugin_settings_configuration");
-	           $renting = $settings && array_key_exists('mybooking_plugin_settings_renting_selector', $settings) ? (trim(esc_attr( $settings["mybooking_plugin_settings_renting_selector"] )) == '1') : false;
-	           $activities = $settings && array_key_exists('mybooking_plugin_settings_activities_selector', $settings) ? (trim(esc_attr( $settings["mybooking_plugin_settings_activities_selector"] )) == '1') : false;
-						 $transfer = $settings && array_key_exists('mybooking_plugin_settings_transfer_selector', $settings) ? (trim(esc_attr( $settings["mybooking_plugin_settings_transfer_selector"] )) == '1') : false;
-	           $google_api_places = $settings && array_key_exists('mybooking_plugin_settings_google_api_places_selector', $settings) ? (trim(esc_attr( $settings["mybooking_plugin_settings_google_api_places_selector"] )) == '1') : false;
-	         ?>
+				<hr class="wp-header-end">
+				<?php settings_errors(); ?>
 
-					<h2 class="nav-tab-wrapper">
-					    <a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=connection_options'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'connection_options' ? 'nav-tab-active' : ''; ?>">
-								<?php echo esc_html_x( 'Connection', 'settings_context', 'mybooking-reservation-engine' ) ?>
-							</a>
-					    <?php if ($renting) { ?>
-					      <a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=renting_options'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'renting_options' ? 'nav-tab-active' : ''; ?>">
-									<?php echo esc_html_x( 'Renting or Accommodation', 'settings_context', 'mybooking-reservation-engine' ) ?>
-								</a>
-              <?php } ?>
-							<?php if ($renting) { ?>
-							<a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=checkout_form_builder'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'checkout_form_builder' ? 'nav-tab-active' : ''; ?>">
-								<?php echo esc_html_x( 'Checkout Form', 'checkout_form_builder', 'mybooking-reservation-engine' ) ?>
-							</a>
-						<?php } ?>
-					    <?php if ($activities) { ?>
-								<a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=activities_options'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'activities_options' ? 'nav-tab-active' : ''; ?>">
-									<?php echo esc_html_x( 'Activities or Appointments', 'settings_context', 'mybooking-reservation-engine' ) ?>
-								</a>
-					    <?php } ?>
-					    <?php if ($transfer) { ?>
-					      <a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=transfer_options'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'transfer_options' ? 'nav-tab-active' : ''; ?>">
-									<?php echo esc_html_x( 'Transfer', 'settings_context', 'mybooking-reservation-engine' ) ?>
-								</a>
-              <?php } ?>
-              <a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=contact_form'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'contact_form' ? 'nav-tab-active' : ''; ?>">
-								<?php echo esc_html_x( 'Contact Form', 'settings_context', 'mybooking-reservation-engine' ) ?>
-							</a>
-              <a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=complements_options'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'complements_options' ? 'nav-tab-active' : ''; ?>">
-								<?php echo esc_html_x( 'Complements', 'settings_context', 'mybooking-reservation-engine' ) ?>
-							</a>
-							<?php if ($renting) { ?>
-								<a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=configuration_options'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'configuration_options' ? 'nav-tab-active' : ''; ?>">
-									<?php echo esc_html_x( 'Integration', 'settings_context', 'mybooking-reservation-engine' ) ?>
-								</a>
-							<?php } ?>
-							<?php if ($google_api_places) { ?>
-								<a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=google_api_places_options'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'google_api_places_options' ? 'nav-tab-active' : ''; ?>">
-									<?php echo esc_html_x( 'Google Api Places', 'settings_context', 'mybooking-reservation-engine' ) ?>
-								</a>
-					  	<?php } ?>
-  				    <a href="<?php echo esc_url( wp_nonce_url(admin_url('options.php?page=mybooking-plugin-configuration&tab=css_options'), 'settings_tab', 'settingstabs_wponce') )?>" class="nav-tab <?php echo $active_tab == 'css_options' ? 'nav-tab-active' : ''; ?>">
-								<?php echo esc_html_x( 'Advanced', 'settings_context', 'mybooking-reservation-engine' ) ?>
-							</a>
-					</h2>
-
-		      <form action="options.php" method="POST">
-
-	            <?php	
-	             if ($active_tab == 'connection_options') {
-								echo '<br /><div class="postbox"><div class="inside">';
-								echo wp_kses_post( _x('<p>Set up your <b>Mybooking</b> account.</p>', 'settings_context', 'mybooking-reservation-engine' ) );
-								echo '</div></div><hr />';								
-			      	   settings_fields('mybooking_plugin_settings_group_connection');
-			           echo '<table class="form-table">';
-			           do_settings_fields('mybooking-plugin-configuration','mybooking_plugin_settings_section_connection');
-			           echo '</table>';
-			         }
-			         else if ($active_tab == 'renting_options') {
-								 echo '<br /><div class="postbox"><div class="inside">';
-								 echo wp_kses_post( _x('<p>Configure the <b>renting/accommodation</b> module. It is done during the onboarding process but you can change the settings.</p>', 'settings_context', 'mybooking-reservation-engine' ) );
-								 echo '</div></div><hr />';
-			      	   settings_fields('mybooking_plugin_settings_group_renting');
-			           echo '<table class="form-table">';
-			           do_settings_fields('mybooking-plugin-configuration','mybooking_plugin_settings_section_renting');
-			           echo '</table>';
-			         }
-			         else if ($active_tab == 'activities_options') {
-								 echo '<br /><div class="postbox"><div class="inside">';
-								 echo wp_kses_post( _x('<p>Configure the <b>activities/appointment</b> module. It is done during the onboarding process but you can change the settings.</p>', 'settings_context', 'mybooking-reservation-engine' ) );
-								 echo '</div></div><hr />';
-			      	   settings_fields('mybooking_plugin_settings_group_activities');
-			           echo '<table class="form-table">';
-			           do_settings_fields('mybooking-plugin-configuration','mybooking_plugin_settings_section_activities');
-			           echo '</table>';
-			         }
-			         else if ($active_tab == 'transfer_options') {
-								 echo '<br /><div class="postbox"><div class="inside">';
-								 echo wp_kses_post( _x('<p>Configure the <b>transfer</b> module. It is done during the onboarding process but you can change the settings.</p>', 'settings_context', 'mybooking-reservation-engine' ) );
-								 echo '</div></div><hr />';
-			      	   settings_fields('mybooking_plugin_settings_group_transfer');
-			           echo '<table class="form-table">';
-			           do_settings_fields('mybooking-plugin-configuration','mybooking_plugin_settings_section_transfer');
-			           echo '</table>';
-			         }
-               else if ($active_tab == 'contact_form') {
-								 echo '<br /><div class="postbox"><div class="inside">';
-								 echo wp_kses_post( _x('<p>Use <b>Google Captcha</b> to protect your contact forms from spam.</p>', 'settings_context', 'mybooking-reservation-engine' ) );
-								 echo '</div></div><hr />';
-			      	   settings_fields('mybooking_plugin_settings_group_contact_form');
-			           echo '<table class="form-table">';
-			           do_settings_fields('mybooking-plugin-configuration','mybooking_plugin_settings_section_contact_form');
-			           echo '</table>';
-			         }
-               else if ($active_tab == 'complements_options') {
-							 	 echo '<br /><div class="postbox"><div class="inside">';
-								 echo wp_kses_post( _x('<p>Use this basic complements to help you <b>improve</b> your reservations site.</p>', 'settings_context', 'mybooking-reservation-engine' ) );
-								 echo '</div></div><hr />';
-			      	   settings_fields('mybooking_plugin_settings_group_complements');
-			           echo '<table class="form-table">';
-			           do_settings_fields('mybooking-plugin-configuration','mybooking_plugin_settings_section_complements');
-			           echo '</table>';
-			         }
-							 else if ($active_tab == 'configuration_options') {
-								echo '<br /><div class="postbox"><div class="inside">';
-								echo wp_kses_post( _x('<p>Integrate reservation process with <b>third party</b> tools.</p>', 'settings_context', 'mybooking-reservation-engine' ) );
-								echo '</div></div><hr />';								
-								settings_fields('mybooking_plugin_settings_group_configuration');
-								echo '<table class="form-table">';
-								do_settings_fields('mybooking-plugin-configuration','mybooking_plugin_settings_section_configuration');
-								echo '</table>';
-							}
-							else if ($active_tab == 'google_api_places_options') {
-								echo '<br /><div class="postbox"><div class="inside">';
-								echo wp_kses_post( _x('<p>Use <b>Google Api Places</b> to control delivery and collection custom address.</p>', 'settings_context', 'mybooking-reservation-engine' ) );
-								echo '</div></div><hr />';
-								settings_fields('mybooking_plugin_settings_group_google_api_places');
-								echo '<table class="form-table">';
-								do_settings_fields('mybooking-plugin-configuration','mybooking_plugin_settings_section_google_api_places');
-								echo '</table>';
-							}
-			        else if ($active_tab == 'css_options') {
-								 echo '<br /><div class="postbox"><div class="inside">';
-								 echo wp_kses_post( _x('<p><b>Compatibility</b> settings for devolopers. Set up if you find any conflict with this JS libraries.</p>', 'settings_context', 'mybooking-reservation-engine' ) );
-								 echo '</div></div><hr />';
-			      	   settings_fields('mybooking_plugin_settings_group_css');
-			           echo '<table class="form-table">';
-			           do_settings_fields('mybooking-plugin-configuration','mybooking_plugin_settings_css');
-			           echo '</table>';
-			        }
-			        else if ($active_tab == 'checkout_form_builder') {
+				<?php if ( $is_generated_content ) : ?>
+					<div class="mybooking-settings__panel mybooking-settings__generated-content">
+						<?php MybookingPluginOnBoarding::render_pages_and_components(); ?>
+					</div>
+				<?php else : ?>
+				<form action="options.php" method="POST">
+					<?php if ( ! $is_checkout ) : ?>
+						<?php settings_fields( $tab['group'] ); ?>
+						<div class="mybooking-settings__panel">
+							<table class="form-table" role="presentation">
+								<?php do_settings_fields( 'mybooking-plugin-configuration', $tab['section'] ); ?>
+							</table>
+						</div>
+						<?php submit_button(); ?>
+					<?php else : ?>
+						<?php
 							$cf_config    = MyBookingCheckoutFormConfig::get();
-							$cf_features  = MyBookingAccountSettings::get_features();
-							$cf_available = MyBookingCheckoutFormConfig::get_available_fields($cf_features);
+							$cf_catalog   = mybooking_checkout_form_fields();
 							$cf_default_lang = get_locale();
 							$cf_installed    = get_available_languages();
 							$cf_langs        = array_values( array_unique( array_merge( [ $cf_default_lang ], $cf_installed ) ) );
 							$cf_profile             = MyBookingAccountSettings::get_account_profile();
 							$cf_profile_prefs       = MyBookingAccountSettings::get_profile_preferences();
+							$cf_available_fields    = MyBookingCheckoutFormRenderer::get_available_field_keys( $cf_catalog, $cf_profile, ! empty( $cf_profile_prefs['show_all'] ) );
 							$cf_engine_required     = MyBookingAccountSettings::get_engine_required( $cf_profile );
 							$cf_title_preset_keys   = array_keys( mybooking_checkout_form_section_title_presets() );
 
 							settings_fields('mybooking_plugin_settings_group_checkout_form');
 							?>
 							<div class="mbcf-settings">
-								<header class="mbcf-settings__header">
-									<p><?php echo esc_html_x( 'Mybooking Settings', 'settings_context', 'mybooking-reservation-engine' ); ?></p>
-									<h2><?php echo esc_html_x( 'Checkout Form', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?></h2>
-									<?php echo wp_kses_post( _x(
-										'<p>Build your <b>checkout form</b> from section templates. Use <b>Configure</b> to choose or move fields, then arrange sections, rows and fields as needed. Fields marked with <strong>*</strong> are required and cannot be removed.</p>',
-										'checkout_form_builder', 'mybooking-reservation-engine'
-									) ); ?>
-								</header>
-								<?php settings_errors(); ?>
 								<div class="mbcf-builder-actions">
 									<?php submit_button( null, 'primary', 'submit', false ); ?>
 									<button type="button" id="mbcf-reset-default" class="button button-secondary">
@@ -285,12 +238,13 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 								</div>
 								<div id="mybooking-checkout-form-builder"
 									 data-config="<?php echo esc_attr( wp_json_encode( $cf_config ) ); ?>"
-									 data-fields="<?php echo esc_attr( wp_json_encode( $cf_available ) ); ?>"
+									 data-fields="<?php echo esc_attr( wp_json_encode( $cf_catalog ) ); ?>"
 									 data-langs="<?php echo esc_attr( wp_json_encode( $cf_langs ) ); ?>"
 									 data-default-lang="<?php echo esc_attr( $cf_default_lang ); ?>"
 									 data-default-config="<?php echo esc_attr( wp_json_encode( MyBookingCheckoutFormConfig::get_default() ) ); ?>"
 									 data-section-templates="<?php echo esc_attr( wp_json_encode( mybooking_checkout_form_section_templates() ) ); ?>"
 									 data-profile="<?php echo esc_attr( wp_json_encode( $cf_profile ) ); ?>"
+									 data-available-fields="<?php echo esc_attr( wp_json_encode( $cf_available_fields ) ); ?>"
 									 data-profile-preferences="<?php echo esc_attr( wp_json_encode( $cf_profile_prefs ) ); ?>"
 									 data-engine-required="<?php echo esc_attr( wp_json_encode( $cf_engine_required ) ); ?>"
 									 data-title-presets="<?php echo esc_attr( wp_json_encode( $cf_title_preset_keys ) ); ?>">
@@ -303,16 +257,14 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 									   id="mybooking-checkout-form-config-input"
 									   value="<?php echo esc_attr( wp_json_encode( $cf_config ) ); ?>" />
 							</div>
-							<?php
-						}
-			        else {
-			        	submit_button();
-			        }
-		        ?>
-		      </form>
-		  </div>
-		<?php
+					<?php endif; ?>
+				</form>
+
+				<?php endif; ?>
+			</div>
+			<?php
 		}
+
 
     // == Settings Init
 
@@ -777,17 +729,18 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 		  }
 
 			echo sprintf(
-					'<input id="mybooking_plugin_settings_api_key_active" type="text" name="mybooking_plugin_settings_connection[%s]" value="%s" class="regular-text" readonly />
-					<button type="button" title="%s" id="mybooking_plugin_settings_api_key_active_btn">
-							<span class="dashicons dashicons-edit"></span>
-					</button>',
+					'<div class="mybooking-settings__input-action">
+					<input id="mybooking_plugin_settings_api_key_active" aria-describedby="mybooking-api-key-description" type="text" name="mybooking_plugin_settings_connection[%s]" value="%s" class="regular-text" readonly />
+					<button type="button" aria-label="%s" id="mybooking_plugin_settings_api_key_active_btn">
+							<span class="dashicons dashicons-edit" aria-hidden="true"></span>
+					</button></div>',
 					esc_attr( $field ),
 					esc_attr( $value ),
-					esc_attr( 'Active' )
+					esc_attr( __( 'Edit' ) )
 			);
-			echo "<p class=\"description\">";
+			echo '<p class="description" id="mybooking-api-key-description">';
 			echo wp_kses_post( _x( 'For the API key from your mybooking account settings', 'settings_context', 'mybooking-reservation-engine' ) );
-			echo "</p>.";
+			echo "</p>";
 		}
 
 

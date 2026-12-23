@@ -4,9 +4,6 @@
 
 <!-- CONTENT -->
 <div class="mb-onboarding-components mb-onboarding-commons">
-	<div id="mb-onboarding-loading" class="mb-onboarding-loading" style="display: none;">
-		<?php echo esc_html_x( 'Loading', 'onboarding_context', 'mybooking-reservation-engine' ) ?>...
-	</div>
 
 	<?php if ( isset($onboarding_settings ) ) { ?>
 		<h2 class="mb-onboarding-step-title">
@@ -334,9 +331,3 @@
 		</a>
 	<?php } ?>
 </div>
-
-<!-- Snackbar -->
-<div id="mb-onboarding-snackbar" class="mb-onboarding-snackbar"></div>
-
-<!-- GALLERY -->
-<?php require_once ('mybooking-plugin-onboarding-gallery.php') ?>

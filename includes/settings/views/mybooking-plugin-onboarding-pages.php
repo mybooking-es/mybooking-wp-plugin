@@ -3,9 +3,6 @@
 ?>
 
 <div class="mb-onboarding-pages mb-onboarding-commons">
-	<div id="mb-onboarding-loading" class="mb-onboarding-loading" style="display: none;">
-		<?php echo esc_html_x( 'Loading...', 'onboarding_context', 'mybooking-reservation-engine' ) ?>
-	</div>
 	
 		<!-- RENTING -->
 		<?php if ( $module_rental ): ?>
@@ -164,9 +161,3 @@
 			<?php } ?>
 		<?php endif; ?>
 </div>
-
-<!-- Snackbar -->
-<div id="mb-onboarding-snackbar" class="mb-onboarding-snackbar"></div>
-
-<!-- Gallery -->
-<?php require_once ('mybooking-plugin-onboarding-gallery.php') ?>

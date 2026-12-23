@@ -811,7 +811,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
   </div>
   <div class="form-group mybooking_rent_create_account_fields_container">
     <label for="account_password"><?php echo esc_html_x( 'Password', 'renting_complete_create_account', 'mybooking-reservation-engine') ?></label>
-    <input type="password" class="mb-form-control" name="account_password" id="account_password"  autocomplete="off" placeholder="<?php echo esc_attr_x( 'Password', 'renting_complete_create_account', 'mybooking-reservation-engine') ?>:" maxlength="20">
+    <input type="password" class="mb-form-control" name="account_password" id="account_password" autocomplete="new-password" placeholder="<?php echo esc_attr_x( 'Password', 'renting_complete_create_account', 'mybooking-reservation-engine') ?>:" maxlength="20">
     <small class="form-text text-muted"><?php echo esc_html_x( "Password must contain upper case letter, lower case letter, digit and symbol (@ ! * - _)", 'renting_complete_create_account', 'mybooking-reservation-engine') ?></small>
   </div>
 </script>

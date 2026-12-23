@@ -699,8 +699,8 @@ msgstr ""
 
 #: includes/settings/mybooking-plugin-settings.php:87
 msgctxt "settings_context"
-msgid "Generated pages and components"
-msgstr "Genereeritud lehed ja komponendid"
+msgid "Pages and components"
+msgstr "Lehed ja komponendid"
 
 #: includes/settings/mybooking-plugin-settings.php:90
 msgctxt "settings_context"
@@ -5364,10 +5364,6 @@ msgid "Remove row"
 msgstr "Eemalda rida"
 
 msgctxt "checkout_form_builder"
-msgid "Remove"
-msgstr "Eemalda"
-
-msgctxt "checkout_form_builder"
 msgid "Required"
 msgstr "Kohustuslik"
 
@@ -5789,8 +5785,8 @@ msgid "Activities"
 msgstr "Tegevused"
 
 msgctxt "checkout_form_builder"
-msgid "Activity customer vehicle"
-msgstr "Tegevuse kliendi sõiduk"
+msgid "Customer vehicle"
+msgstr "Kliendi sõiduk"
 
 msgctxt "checkout_form_builder"
 msgid "Automatic (MyBooking API)"
@@ -6003,3 +5999,125 @@ msgstr "Tagasisõidu üleandmise aadress"
 msgctxt "renting_complete"
 msgid "Number of people"
 msgstr "Inimeste arv"
+
+#: includes/enqueue/class-mybooking-enqueue.php:167
+msgctxt "checkout_form_builder"
+msgid "Add field"
+msgstr "Lisa väli"
+
+#: includes/enqueue/class-mybooking-enqueue.php:168
+msgctxt "checkout_form_builder"
+msgid "MyBooking field"
+msgstr "MyBookingu väli"
+
+#: includes/enqueue/class-mybooking-enqueue.php:169
+msgctxt "checkout_form_builder"
+msgid "Custom field"
+msgstr "Kohandatud väli"
+
+#: includes/enqueue/class-mybooking-enqueue.php:170
+msgctxt "checkout_form_builder"
+msgid "Edit custom field"
+msgstr "Muuda kohandatud välja"
+
+#: includes/enqueue/class-mybooking-enqueue.php:171
+msgctxt "checkout_form_builder"
+msgid "Field source"
+msgstr "Välja allikas"
+
+#: includes/enqueue/class-mybooking-enqueue.php:172
+msgctxt "checkout_form_builder"
+msgid "Choose a field"
+msgstr "Vali väli"
+
+#: includes/enqueue/class-mybooking-enqueue.php:173
+msgctxt "checkout_form_builder"
+msgid "Custom fields are sent with Renting reservations."
+msgstr "Kohandatud väljad saadetakse koos rendi- või majutusbroneeringutega."
+
+#: includes/enqueue/class-mybooking-enqueue.php:174
+msgctxt "checkout_form_builder"
+msgid "Field key"
+msgstr "Välja võti"
+
+#: includes/enqueue/class-mybooking-enqueue.php:175
+msgctxt "checkout_form_builder"
+msgid "Start with a letter. Use lowercase letters, numbers and underscores."
+msgstr "Alusta tähega. Kasuta väiketähti, numbreid ja alakriipse."
+
+#: includes/enqueue/class-mybooking-enqueue.php:176
+msgctxt "checkout_form_builder"
+msgid "Field type"
+msgstr "Välja tüüp"
+
+#: includes/enqueue/class-mybooking-enqueue.php:177
+msgctxt "checkout_form_builder"
+msgid "Text"
+msgstr "Tekst"
+
+#: includes/enqueue/class-mybooking-enqueue.php:178
+msgctxt "checkout_form_builder"
+msgid "Dropdown"
+msgstr "Ripploend"
+
+#: includes/enqueue/class-mybooking-enqueue.php:179
+msgctxt "checkout_form_builder"
+msgid "Options, one per line (value | label)"
+msgstr "Valikud, üks rea kohta (väärtus | silt)"
+
+#: includes/enqueue/class-mybooking-enqueue.php:180
+msgctxt "checkout_form_builder"
+msgid "Cancel"
+msgstr "Tühista"
+
+#: includes/enqueue/class-mybooking-enqueue.php:181
+msgctxt "checkout_form_builder"
+msgid "Apply"
+msgstr "Rakenda"
+
+#: includes/enqueue/class-mybooking-enqueue.php:182
+msgctxt "checkout_form_builder"
+msgid "Enter a valid, unique key and a label."
+msgstr "Sisesta kehtiv ja kordumatu võti ning silt."
+
+#: includes/enqueue/class-mybooking-enqueue.php:183
+msgctxt "checkout_form_builder"
+msgid "Enter 1 to 100 options with unique, nonempty values and labels."
+msgstr "Sisesta 1–100 valikut. Väärtused ja sildid peavad olema kordumatud ega tohi olla tühjad."
+
+#: includes/enqueue/class-mybooking-enqueue.php:184
+msgctxt "checkout_form_builder"
+msgid "Fixed field"
+msgstr "Fikseeritud väli"
+
+#: includes/enqueue/class-mybooking-enqueue.php:185
+msgctxt "checkout_form_builder"
+msgid "Required if shown"
+msgstr "Kohustuslik, kui kuvatakse"
+
+#: includes/enqueue/class-mybooking-enqueue.php:186
+msgctxt "checkout_form_builder"
+msgid "Unavailable"
+msgstr "Pole saadaval"
+
+#: includes/enqueue/class-mybooking-enqueue.php:187
+msgctxt "checkout_form_builder"
+msgid "No fields available for this account."
+msgstr "Selle konto jaoks pole välju saadaval."
+
+#: includes/checkout-form/mybooking-checkout-form-section-title-presets.php:31
+msgctxt "checkout_form_builder"
+msgid "Rental options"
+msgstr "Rendivalikud"
+
+msgctxt "checkout_form_builder"
+msgid "Remove field"
+msgstr "Eemalda väli"
+
+msgctxt "checkout_form_builder"
+msgid "Add separator"
+msgstr "Lisa eraldaja"
+
+msgctxt "checkout_form_builder"
+msgid "Remove separator"
+msgstr "Eemalda eraldaja"

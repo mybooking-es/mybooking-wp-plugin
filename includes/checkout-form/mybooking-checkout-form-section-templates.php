@@ -4,9 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 /**
  * Section template catalog for the checkout form builder.
  *
- * Returns 20 templates covering all 102 ordinary catalog fields exactly once.
- * Engine specials (slot_time_from, with_optional_external_driver) appear zero times here;
- * they are accessible only via the Custom Section picker.
+ * Each catalog field appears in one template. The Renting options template
+ * displays Engine specials even when the account cannot add them.
  *
  * Each template:
  *   title_preset  : key into mybooking_checkout_form_section_title_presets()
@@ -67,8 +66,8 @@ if ( ! function_exists( 'mybooking_checkout_form_section_templates' ) ) {
         'rows'         => [
           [ 'street',  'number' ],
           [ 'complement'        ],
-          [ 'city',    'state'  ],
-          [ 'country', 'zip'    ],
+          [ 'country', 'state'  ],
+          [ 'city',    'zip'    ],
         ],
       ],
 
@@ -96,6 +95,15 @@ if ( ! function_exists( 'mybooking_checkout_form_section_templates' ) ) {
         'rows'         => [
           [ 'number_of_adults' ],
           [ 'comments' ],
+        ],
+      ],
+
+      'renting_options' => [
+        'title_preset'   => 'renting_options',
+        'parent_group'   => 'general',
+        'always_visible' => true,
+        'rows'           => [
+          [ 'slot_time_from', 'with_optional_external_driver' ],
         ],
       ],
 
@@ -205,29 +213,6 @@ if ( ! function_exists( 'mybooking_checkout_form_section_templates' ) ) {
         'rows'         => [
           [ 'customer_stock_brand', 'customer_stock_model' ],
           [ 'customer_stock_plate', 'customer_stock_color' ],
-        ],
-      ],
-
-      // ── Transfers ────────────────────────────────────────────────────────
-      'transfer_outbound_details' => [
-        'title_preset' => 'transfer_outbound_details',
-        'parent_group' => 'transfers',
-        'rows'         => [
-          [ 'detailed_origin_address'                                                       ],
-          [ 'detailed_origin_flight_number',      'detailed_origin_flight_estimated_time'  ],
-          [ 'detailed_destination_address'                                                  ],
-          [ 'detailed_destination_flight_number', 'detailed_destination_flight_estimated_time' ],
-        ],
-      ],
-
-      'transfer_return_details' => [
-        'title_preset' => 'transfer_return_details',
-        'parent_group' => 'transfers',
-        'rows'         => [
-          [ 'detailed_return_origin_address'                                                          ],
-          [ 'detailed_return_origin_flight_number',      'detailed_return_origin_flight_estimated_time'  ],
-          [ 'detailed_return_destination_address'                                                     ],
-          [ 'detailed_return_destination_flight_number', 'detailed_return_destination_flight_estimated_time' ],
         ],
       ],
 

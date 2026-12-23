@@ -1,4 +1,4 @@
-// Adjust the checkout builder palette and sizing here, then compile this file to mybooking-checkout-builder.css.
+// MyBooking Settings and checkout builder share this palette. Compile to mybooking-checkout-builder.css.
 $brand: #326e44;
 $brand-hover: #265533;
 $brand-dark: #1b3d25;
@@ -10,6 +10,7 @@ $surface-alt: #f8fafc;
 $surface-hover: #f1f5f9;
 $ink: #0f172a;
 $muted: #475569;
+$text-tertiary: #5f6b7a;
 $line: #e5e7eb;
 $control-line: #cbd5e1;
 $focus: $brand;
@@ -75,7 +76,7 @@ $mobile-at: 600px;
 	box-shadow: none;
 }
 
-.mbcf-settings,
+.mybooking-settings,
 body:has(.mbcf-settings) .mybooking-admin-modal {
 	font-family: "MyBooking Open Sans", "Open Sans", "Helvetica Neue", Arial, sans-serif;
 	font-size: 14px;
@@ -142,46 +143,236 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 	}
 }
 
-.mbcf-settings {
-	container-type: inline-size;
+.mybooking-settings {
 	box-sizing: border-box;
-	margin-block: 16px 24px;
+	container-type: inline-size;
+	display: grid;
+	gap: 16px;
+	margin: 0 0 0 -20px;
+	min-width: 0;
 	padding: clamp(12px, 2vw, 24px);
-	border: 1px solid $line;
-	border-radius: $radius-panel;
 	background: $canvas;
 
+	> form {
+		min-width: 0;
+	}
+
 	&__header {
-		margin-bottom: 16px;
-		padding: clamp(18px, 3vw, 32px);
+		padding: 24px clamp(18px, 3vw, 32px);
 		border-radius: $radius-panel;
 		background: $brand-dark;
-		color: $surface;
+		color: $brand-light;
 
 		> p:first-child {
-			margin: 0 0 6px;
-			color: $brand-muted;
-			font-size: 13px;
+			margin: 0 0 8px;
+			font-size: 14px;
 			font-weight: 600;
 		}
 
-		h2 {
+		h1 {
 			margin: 0;
 			padding: 0;
-			color: inherit;
+			color: $surface;
 			font-size: clamp(24px, 3vw, 34px);
 			font-weight: 700;
 			line-height: 1.2;
 		}
 
 		> p:last-child {
-			max-width: 68ch;
-			margin: 10px 0 0;
-			color: $brand-light;
-			font-size: 14px;
-			line-height: 1.55;
+			margin: 8px 0 0;
+			font-size: 15px;
 		}
 	}
+
+	.nav-tab-wrapper {
+		@include panel;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin: 0;
+		padding: 8px 12px;
+	}
+
+	.nav-tab {
+		float: none;
+		margin: 0;
+		padding: 8px 14px;
+		border: 0;
+		border-bottom: 2px solid transparent;
+		background: transparent;
+		color: $text-tertiary;
+		font-size: 13px;
+		font-weight: 400;
+		line-height: 1.45;
+		white-space: normal;
+
+		&:hover {
+			background: $surface-hover;
+			color: $brand-dark;
+		}
+
+		&.nav-tab-active {
+			border-bottom-color: $brand;
+			color: $brand;
+			font-weight: 600;
+		}
+	}
+
+	&__panel {
+		@include panel;
+		box-sizing: border-box;
+		min-width: 0;
+		padding: clamp(12px, 2vw, 24px);
+
+	}
+
+	&__generated-content {
+		.mb-onboarding-commons {
+			max-width: none;
+			margin: 0;
+			text-align: start;
+		}
+
+		.mb-onboarding-commons + .mb-onboarding-commons {
+			margin-top: 24px;
+		}
+	}
+
+	.form-table {
+		display: block;
+		margin: 0;
+
+		> tbody {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 20px;
+		}
+
+		> tbody > tr {
+			display: block;
+			min-width: 0;
+		}
+
+		th,
+		td {
+			box-sizing: border-box;
+			display: block;
+			width: 100%;
+			margin: 0;
+			padding: 0;
+			overflow-wrap: anywhere;
+		}
+
+		th {
+			margin-bottom: 6px;
+			color: $ink;
+			font-size: 14px;
+		}
+
+		td,
+		.description {
+			color: $muted;
+		}
+
+		.description {
+			margin-top: 6px;
+		}
+
+		:is(input[type="text"], input[type="password"], input[type="number"], input[type="email"], input[type="url"], select, textarea) {
+			box-sizing: border-box;
+			width: 100%;
+			max-width: 100%;
+			min-height: $touch-height;
+			margin: 0;
+			padding: 6px 12px;
+			border: 1px solid $control-line;
+			border-radius: $radius-control;
+			color: $ink;
+			font-size: 13px;
+			box-shadow: none;
+		}
+
+		select {
+			padding-inline-end: 30px;
+		}
+
+		input[readonly] {
+			background: $surface-alt;
+		}
+
+		.mybooking-settings__input-action {
+			position: relative;
+
+			input {
+				padding-inline-end: calc(#{$control-height} + 16px);
+			}
+
+			button {
+				position: absolute;
+				inset-inline-end: 4px;
+				inset-block-start: 50%;
+				transform: translateY(-50%);
+				display: grid;
+				place-items: center;
+				width: $control-height;
+				height: $control-height;
+				padding: 0;
+				border: 0;
+				border-radius: $radius-control;
+				background: transparent;
+				color: $brand;
+				cursor: pointer;
+
+				&:hover:not(:disabled) {
+					background: $surface-hover;
+					color: $brand-dark;
+				}
+
+				&:disabled {
+					color: $muted;
+					cursor: default;
+				}
+			}
+		}
+	}
+
+	.submit {
+		margin: 16px 0 0;
+		padding: 0;
+	}
+
+	> .wp-header-end {
+		display: none;
+	}
+
+	.notice {
+		margin: 0;
+	}
+
+	.notice-success {
+		@include notice($success-bg, $success-line, $success-text);
+	}
+
+	.notice-error {
+		@include notice($danger-bg, $danger-line, $danger-text);
+	}
+
+	.notice-warning {
+		@include notice($warning-bg, $warning-line, $warning-text);
+	}
+}
+
+@media (max-width: 782px) {
+	.mybooking-settings {
+		margin-left: -10px;
+	}
+}
+
+.mbcf-settings {
+	container-type: inline-size;
+	box-sizing: border-box;
+	min-width: 0;
+
 
 	.mbcf-builder-actions {
 		@include panel;
@@ -200,6 +391,80 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 
 	.mbcf-layout {
 		gap: 16px;
+	}
+
+	.mbcf-templates-toolbar {
+		display: none;
+	}
+
+	.mbcf-profile-toolbar {
+		margin-bottom: 12px;
+
+		summary {
+			cursor: pointer;
+		}
+
+		&:not([open]) summary {
+			margin-bottom: 0;
+		}
+	}
+
+	.mbcf-field-dialog {
+		@include panel;
+		box-sizing: border-box;
+		width: min(460px, calc(100vw - 32px));
+		max-height: calc(100dvh - 40px);
+		padding: 0;
+		color: $ink;
+
+		&::backdrop {
+			background: rgba(15, 23, 42, .48);
+		}
+
+		h3 {
+			margin: 0 0 14px;
+		}
+
+		label:not(.mbcf-meta-required) {
+			display: grid;
+			gap: 5px;
+			margin-top: 12px;
+			font-weight: 600;
+		}
+
+		[hidden] {
+			display: none !important;
+		}
+
+		select,
+		textarea,
+		input[type="text"] {
+			box-sizing: border-box;
+			width: 100%;
+			max-width: none;
+		}
+	}
+
+	.mbcf-field-dialog__body {
+		padding: 20px;
+	}
+
+	.mbcf-meta-required {
+		display: block;
+		margin-top: 12px;
+	}
+
+	.mbcf-field-dialog__error {
+		@include notice($danger-bg, $danger-line, $danger-text);
+		padding: 8px;
+	}
+
+	.mbcf-field-dialog__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 8px;
+		margin-top: 16px;
 	}
 
 	#mbcf-sections {
@@ -227,7 +492,50 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		padding: 18px 16px;
 	}
 
-	.mbcf-section-header,
+	.mbcf-section-separator {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 12px;
+		border-bottom: 1px solid $line;
+
+		hr {
+			flex: 1 1 60px;
+			margin: 0;
+			border: 0;
+			border-top: 1px solid $control-line;
+		}
+
+		.button[aria-pressed="true"] {
+			margin-inline-start: auto;
+			background: $success-bg;
+			border-color: $success-line;
+			color: $success-text;
+		}
+	}
+
+	.mbcf-section-title-langs,
+	.mbcf-section-subtitle-langs {
+		gap: 4px;
+
+		.mbcf-lang-pill {
+			font-size: 10px;
+			padding-inline: 6px;
+		}
+	}
+
+	.mbcf-lang-tab--translated::after {
+		content: "";
+		display: inline-block;
+		width: 6px;
+		height: 6px;
+		margin-inline-start: 5px;
+		border-radius: 50%;
+		background: $success-text;
+		vertical-align: middle;
+	}
+
 	.mbcf-section-footer {
 		margin: 0;
 		padding: 12px 16px;
@@ -238,6 +546,81 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 
 	.mbcf-section-header {
 		align-items: center;
+	}
+
+	.mbcf-row {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+
+		> .mbcf-remove-row {
+			grid-column: 2;
+			justify-self: end;
+		}
+	}
+
+	.mbcf-slot-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: auto;
+	}
+
+	// Keep icon and text aligned while the whole action changes appearance.
+	button.button-link:is(
+		.mbcf-section-title-edit-btn,
+		.mbcf-section-subtitle-edit-btn,
+		.mbcf-field-settings-btn,
+		.mbcf-edit-meta,
+		.mbcf-section-card__remove-btn,
+		.mbcf-remove-row,
+		.mbcf-remove-field
+	) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 5px;
+		min-height: 26px;
+		padding: 2px 6px;
+		border: 1px solid transparent;
+		border-radius: $radius-control;
+		background-color: transparent;
+		color: $brand;
+		line-height: 1.4;
+		text-decoration: none;
+
+		&:is(:hover, :focus-visible) {
+			border-color: $line;
+			background-color: $brand-light;
+			color: $brand-dark;
+			text-decoration: none;
+		}
+
+		.dashicons {
+			flex: none;
+			width: 16px;
+			height: 16px;
+			font-size: 16px;
+			line-height: 1;
+		}
+	}
+
+	button.button-link:is(.mbcf-remove-row, .mbcf-remove-field, .mbcf-section-card__remove-btn) {
+		color: $danger-text;
+
+		&:is(:hover, :focus-visible) {
+			border-color: $danger-line;
+			background-color: $danger-bg;
+			color: $danger-text;
+		}
+	}
+
+	.mbcf-remove-row,
+	.mbcf-remove-field {
+		font-size: 11px;
+	}
+
+	.mbcf-section-subtitle-add .mbcf-section-card__text {
+		white-space: normal;
+		overflow-wrap: anywhere;
 	}
 
 	.mbcf-section-meta-cols {
@@ -328,16 +711,6 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		color: $brand;
 	}
 
-	.mbcf-remove-row,
-	.mbcf-remove-field,
-	.mbcf-section-card__remove-btn {
-		color: $danger-text;
-
-		&:hover {
-			color: $danger-fill;
-		}
-	}
-
 	.mbcf-profile-info,
 	.mbcf-tpl-card,
 	.mbcf-field-settings,
@@ -373,11 +746,21 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 	.mbcf-badge--tel,
 	.mbcf-slot-tag--label,
 	.mbcf-slot-tag--title,
-	.mbcf-slot-tag--subtitle,
-	.mbcf-lang-pill--set,
-	.mbcf-slot-tag .mbcf-lang-pill--set {
+	.mbcf-slot-tag--subtitle {
 		background: $success-bg;
 		color: $success-text;
+	}
+
+	.mbcf-lang-pill--set,
+	.mbcf-slot-tag .mbcf-lang-pill--set {
+		background: $success-text;
+		color: $surface;
+	}
+
+	.mbcf-lang-pill--empty,
+	.mbcf-slot-tag .mbcf-lang-pill--empty {
+		border-color: $control-line;
+		color: $muted;
 	}
 
 	.mbcf-badge--date,
@@ -465,17 +848,30 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 }
 
 @container (max-width: #{$stack-at}) {
-	.mbcf-settings .mbcf-layout {
-		flex-direction: column;
-	}
+	.mbcf-settings {
+		.mbcf-templates-toolbar {
+			display: block;
+			margin-bottom: 12px;
+		}
 
-	.mbcf-settings .mbcf-builder-sidebar {
-		position: static;
-		flex: none;
-		width: 100%;
-		max-height: none;
-		overflow: visible;
-		scrollbar-gutter: auto;
+		.mbcf-layout {
+			flex-direction: column;
+		}
+
+		.mbcf-builder-sidebar {
+			display: none;
+			order: -1;
+			position: static;
+			flex: none;
+			width: 100%;
+			max-height: min(52vh, 480px);
+			overflow: auto;
+			scrollbar-gutter: auto;
+		}
+
+		.mbcf-builder-sidebar--open {
+			display: block;
+		}
 	}
 }
 
@@ -490,7 +886,8 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		}
 
 		.mbcf-section-header,
-		.mbcf-section-footer {
+		.mbcf-section-footer,
+		.mbcf-section-separator {
 			padding-inline: 10px;
 		}
 

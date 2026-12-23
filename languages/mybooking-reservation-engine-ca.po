@@ -696,8 +696,8 @@ msgstr ""
 
 #: includes/settings/mybooking-plugin-settings.php:87
 msgctxt "settings_context"
-msgid "Generated pages and components"
-msgstr ""
+msgid "Pages and components"
+msgstr "Pàgines i components"
 
 #: includes/settings/mybooking-plugin-settings.php:90
 msgctxt "settings_context"
@@ -5260,10 +5260,6 @@ msgid "Remove row"
 msgstr "Eliminar fila"
 
 msgctxt "checkout_form_builder"
-msgid "Remove"
-msgstr "Eliminar"
-
-msgctxt "checkout_form_builder"
 msgid "Required"
 msgstr "Obligatori"
 
@@ -5685,8 +5681,8 @@ msgid "Activities"
 msgstr "Activitats"
 
 msgctxt "checkout_form_builder"
-msgid "Activity customer vehicle"
-msgstr "Vehicle del client de l'activitat"
+msgid "Customer vehicle"
+msgstr "Vehicle del client"
 
 msgctxt "checkout_form_builder"
 msgid "Automatic (MyBooking API)"
@@ -5899,3 +5895,125 @@ msgstr "Adreça de lliurament de tornada"
 msgctxt "renting_complete"
 msgid "Number of people"
 msgstr "Nombre de persones"
+
+#: includes/enqueue/class-mybooking-enqueue.php:167
+msgctxt "checkout_form_builder"
+msgid "Add field"
+msgstr "Afegeix un camp"
+
+#: includes/enqueue/class-mybooking-enqueue.php:168
+msgctxt "checkout_form_builder"
+msgid "MyBooking field"
+msgstr "Camp de MyBooking"
+
+#: includes/enqueue/class-mybooking-enqueue.php:169
+msgctxt "checkout_form_builder"
+msgid "Custom field"
+msgstr "Camp personalitzat"
+
+#: includes/enqueue/class-mybooking-enqueue.php:170
+msgctxt "checkout_form_builder"
+msgid "Edit custom field"
+msgstr "Edita el camp personalitzat"
+
+#: includes/enqueue/class-mybooking-enqueue.php:171
+msgctxt "checkout_form_builder"
+msgid "Field source"
+msgstr "Origen del camp"
+
+#: includes/enqueue/class-mybooking-enqueue.php:172
+msgctxt "checkout_form_builder"
+msgid "Choose a field"
+msgstr "Tria un camp"
+
+#: includes/enqueue/class-mybooking-enqueue.php:173
+msgctxt "checkout_form_builder"
+msgid "Custom fields are sent with Renting reservations."
+msgstr "Els camps personalitzats s’envien amb les reserves de lloguer o allotjament."
+
+#: includes/enqueue/class-mybooking-enqueue.php:174
+msgctxt "checkout_form_builder"
+msgid "Field key"
+msgstr "Clau del camp"
+
+#: includes/enqueue/class-mybooking-enqueue.php:175
+msgctxt "checkout_form_builder"
+msgid "Start with a letter. Use lowercase letters, numbers and underscores."
+msgstr "Comença amb una lletra. Fes servir minúscules, números i guions baixos."
+
+#: includes/enqueue/class-mybooking-enqueue.php:176
+msgctxt "checkout_form_builder"
+msgid "Field type"
+msgstr "Tipus de camp"
+
+#: includes/enqueue/class-mybooking-enqueue.php:177
+msgctxt "checkout_form_builder"
+msgid "Text"
+msgstr "Text"
+
+#: includes/enqueue/class-mybooking-enqueue.php:178
+msgctxt "checkout_form_builder"
+msgid "Dropdown"
+msgstr "Llista desplegable"
+
+#: includes/enqueue/class-mybooking-enqueue.php:179
+msgctxt "checkout_form_builder"
+msgid "Options, one per line (value | label)"
+msgstr "Opcions, una per línia (valor | etiqueta)"
+
+#: includes/enqueue/class-mybooking-enqueue.php:180
+msgctxt "checkout_form_builder"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+#: includes/enqueue/class-mybooking-enqueue.php:181
+msgctxt "checkout_form_builder"
+msgid "Apply"
+msgstr "Aplica"
+
+#: includes/enqueue/class-mybooking-enqueue.php:182
+msgctxt "checkout_form_builder"
+msgid "Enter a valid, unique key and a label."
+msgstr "Introdueix una clau vàlida i única i una etiqueta."
+
+#: includes/enqueue/class-mybooking-enqueue.php:183
+msgctxt "checkout_form_builder"
+msgid "Enter 1 to 100 options with unique, nonempty values and labels."
+msgstr "Introdueix entre 1 i 100 opcions amb valors i etiquetes únics i no buits."
+
+#: includes/enqueue/class-mybooking-enqueue.php:184
+msgctxt "checkout_form_builder"
+msgid "Fixed field"
+msgstr "Camp fix"
+
+#: includes/enqueue/class-mybooking-enqueue.php:185
+msgctxt "checkout_form_builder"
+msgid "Required if shown"
+msgstr "Obligatori si es mostra"
+
+#: includes/enqueue/class-mybooking-enqueue.php:186
+msgctxt "checkout_form_builder"
+msgid "Unavailable"
+msgstr "No disponible"
+
+#: includes/enqueue/class-mybooking-enqueue.php:187
+msgctxt "checkout_form_builder"
+msgid "No fields available for this account."
+msgstr "No hi ha camps disponibles per a aquest compte."
+
+#: includes/checkout-form/mybooking-checkout-form-section-title-presets.php:31
+msgctxt "checkout_form_builder"
+msgid "Rental options"
+msgstr "Opcions de lloguer"
+
+msgctxt "checkout_form_builder"
+msgid "Remove field"
+msgstr "Elimina el camp"
+
+msgctxt "checkout_form_builder"
+msgid "Add separator"
+msgstr "Afegeix un separador"
+
+msgctxt "checkout_form_builder"
+msgid "Remove separator"
+msgstr "Treu el separador"

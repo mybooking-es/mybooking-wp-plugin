@@ -11,7 +11,7 @@
 				const isConfirmed = confirm(msg);
 
 				if (isConfirmed) {
-					$('#mybooking_plugin_settings_api_key_active').removeAttr('readonly');
+					$('#mybooking_plugin_settings_api_key_active').removeAttr('readonly').trigger('focus');
 					$(this).attr('disabled', 'disabled');
 				}
 			}

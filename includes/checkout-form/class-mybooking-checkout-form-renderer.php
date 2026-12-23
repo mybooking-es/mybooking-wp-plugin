@@ -72,7 +72,7 @@ class MyBookingCheckoutFormRenderer {
     $profile = is_array( $profile ) ? $profile : MyBookingAccountSettings::get_account_profile();
     $locale  = is_string( $locale ) && $locale !== '' ? $locale : get_locale();
 
-    $catalog = mybooking_checkout_form_fields();
+    $catalog = mybooking_checkout_form_fields() + MyBookingCheckoutFormConfig::get_custom_field_catalog( $config );
     $prepared = self::prepare_sections( $config, $profile, $catalog, $engine );
     $visible_keys = $prepared['visible_keys'];
     $engine_required = self::engine_required( $profile, $engine );
@@ -103,7 +103,9 @@ class MyBookingCheckoutFormRenderer {
       }
 
       if ( $rendered_section_count > 0 ) {
-        if ( $engine === self::ENGINE ) {
+        if ( isset( $section['separator_before'] ) && $section['separator_before'] === true ) {
+          $html .= "\n            <hr />\n\n";
+        } elseif ( $engine === self::ENGINE ) {
           $html .= "\n            <br/>\n\n";
         } else {
           $html .= "\n";
@@ -271,10 +273,31 @@ class MyBookingCheckoutFormRenderer {
   }
 
   /**
-   * Engine adapter support gate: target + business/profile family + runtime guard.
-   * Admin show-all never overrides frontend support.
+   * Apply the frontend rules to the editor's available fields. The debug flag
+   * can broaden the choices by module and family while retaining account guards.
    */
-  public static function is_field_supported_for_engine( $key, $field, $profile, $engine ) {
+  public static function get_available_field_keys( $catalog, $profile, $show_all = false ) {
+    $engines = $show_all ? MyBookingAccountSettings::CHECKOUT_ENGINES : $profile['engines'];
+    $available = [];
+    foreach ( $catalog as $key => $field ) {
+      foreach ( $engines as $engine ) {
+        if ( ! empty( $field['special'] ) && ! in_array( $engine, $profile['engines'], true ) ) {
+          continue;
+        }
+        if ( self::is_field_supported_for_engine( $key, $field, $profile, $engine, $show_all ) ) {
+          $available[] = $key;
+          break;
+        }
+      }
+    }
+    return $available;
+  }
+
+  /** Engine adapter support gate: target + business family + account features. */
+  public static function is_field_supported_for_engine( $key, $field, $profile, $engine, $ignore_renting_family = false ) {
+    if ( ! in_array( $engine, MyBookingAccountSettings::CHECKOUT_ENGINES, true ) ) {
+      return false;
+    }
     $targets = isset( $field['engine_targets'] ) ? (array) $field['engine_targets'] : [];
     if ( ! empty( $targets ) && ! in_array( $engine, $targets, true ) ) {
       return false;
@@ -283,7 +306,7 @@ class MyBookingCheckoutFormRenderer {
     $business_lines = isset( $field['business_lines'] ) ? (array) $field['business_lines'] : [];
     if ( $engine === self::ENGINE ) {
       $business_line = isset( $profile['renting_business_line'] ) ? (string) $profile['renting_business_line'] : 'generic';
-      if ( $business_line !== 'generic'
+      if ( ! $ignore_renting_family
         && ! empty( $business_lines )
         && ! in_array( 'common', $business_lines, true )
         && ! in_array( $business_line, $business_lines, true ) ) {
@@ -298,10 +321,10 @@ class MyBookingCheckoutFormRenderer {
     $features = isset( $profile['features'] ) && is_array( $profile['features'] ) ? $profile['features'] : [];
 
     if ( $engine === self::ENGINE ) {
-      if ( $key === 'slot_time_from' && empty( $features['delivery_slots'] ) ) {
+      if ( $key === 'slot_time_from' && ! self::feature_enabled( $features, 'deliverySlots' ) ) {
         return false;
       }
-      if ( $key === 'with_optional_external_driver' && empty( $features['optional_external_driver'] ) ) {
+      if ( $key === 'with_optional_external_driver' && ! self::feature_enabled( $features, 'optionalExternalDriver' ) ) {
         return false;
       }
     }
@@ -576,7 +599,16 @@ class MyBookingCheckoutFormRenderer {
       if ( $required && ! self::engine_forced_select_owns_required( $key, $engine ) ) {
         $html .= ' required';
       }
-      $html .= '></select>' . "\n";
+      if ( isset( $field['options'] ) ) {
+        $html .= '>' . "\n";
+        $html .= $pad . '  <option value="">' . esc_html( $placeholder ) . '</option>' . "\n";
+        foreach ( $field['options'] as $option ) {
+          $html .= $pad . '  <option value="' . esc_attr( $option['value'] ) . '">' . esc_html( $option['label'] ) . '</option>' . "\n";
+        }
+        $html .= $pad . '</select>' . "\n";
+      } else {
+        $html .= '></select>' . "\n";
+      }
       return $html;
     }
 

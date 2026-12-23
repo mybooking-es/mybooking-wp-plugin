@@ -704,8 +704,8 @@ msgstr ""
 
 #: includes/settings/mybooking-plugin-settings.php:87
 msgctxt "settings_context"
-msgid "Generated pages and components"
-msgstr "Gegenereerde pagina's en componenten"
+msgid "Pages and components"
+msgstr "Pagina’s en componenten"
 
 #: includes/settings/mybooking-plugin-settings.php:90
 msgctxt "settings_context"
@@ -5397,10 +5397,6 @@ msgid "Remove row"
 msgstr "Rij verwijderen"
 
 msgctxt "checkout_form_builder"
-msgid "Remove"
-msgstr "Verwijderen"
-
-msgctxt "checkout_form_builder"
 msgid "Required"
 msgstr "Verplicht"
 
@@ -5822,8 +5818,8 @@ msgid "Activities"
 msgstr "Activiteiten"
 
 msgctxt "checkout_form_builder"
-msgid "Activity customer vehicle"
-msgstr "Voertuig activiteitklant"
+msgid "Customer vehicle"
+msgstr "Voertuig van de klant"
 
 msgctxt "checkout_form_builder"
 msgid "Automatic (MyBooking API)"
@@ -6036,3 +6032,125 @@ msgstr "Afleveradres voor de terugrit"
 msgctxt "renting_complete"
 msgid "Number of people"
 msgstr "Aantal personen"
+
+#: includes/enqueue/class-mybooking-enqueue.php:167
+msgctxt "checkout_form_builder"
+msgid "Add field"
+msgstr "Veld toevoegen"
+
+#: includes/enqueue/class-mybooking-enqueue.php:168
+msgctxt "checkout_form_builder"
+msgid "MyBooking field"
+msgstr "MyBooking-veld"
+
+#: includes/enqueue/class-mybooking-enqueue.php:169
+msgctxt "checkout_form_builder"
+msgid "Custom field"
+msgstr "Aangepast veld"
+
+#: includes/enqueue/class-mybooking-enqueue.php:170
+msgctxt "checkout_form_builder"
+msgid "Edit custom field"
+msgstr "Aangepast veld bewerken"
+
+#: includes/enqueue/class-mybooking-enqueue.php:171
+msgctxt "checkout_form_builder"
+msgid "Field source"
+msgstr "Bron van het veld"
+
+#: includes/enqueue/class-mybooking-enqueue.php:172
+msgctxt "checkout_form_builder"
+msgid "Choose a field"
+msgstr "Kies een veld"
+
+#: includes/enqueue/class-mybooking-enqueue.php:173
+msgctxt "checkout_form_builder"
+msgid "Custom fields are sent with Renting reservations."
+msgstr "Aangepaste velden worden meegestuurd met boekingen voor verhuur of accommodatie."
+
+#: includes/enqueue/class-mybooking-enqueue.php:174
+msgctxt "checkout_form_builder"
+msgid "Field key"
+msgstr "Veldsleutel"
+
+#: includes/enqueue/class-mybooking-enqueue.php:175
+msgctxt "checkout_form_builder"
+msgid "Start with a letter. Use lowercase letters, numbers and underscores."
+msgstr "Begin met een letter. Gebruik kleine letters, cijfers en onderstrepingstekens."
+
+#: includes/enqueue/class-mybooking-enqueue.php:176
+msgctxt "checkout_form_builder"
+msgid "Field type"
+msgstr "Veldtype"
+
+#: includes/enqueue/class-mybooking-enqueue.php:177
+msgctxt "checkout_form_builder"
+msgid "Text"
+msgstr "Tekst"
+
+#: includes/enqueue/class-mybooking-enqueue.php:178
+msgctxt "checkout_form_builder"
+msgid "Dropdown"
+msgstr "Keuzelijst"
+
+#: includes/enqueue/class-mybooking-enqueue.php:179
+msgctxt "checkout_form_builder"
+msgid "Options, one per line (value | label)"
+msgstr "Opties, één per regel (waarde | label)"
+
+#: includes/enqueue/class-mybooking-enqueue.php:180
+msgctxt "checkout_form_builder"
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: includes/enqueue/class-mybooking-enqueue.php:181
+msgctxt "checkout_form_builder"
+msgid "Apply"
+msgstr "Toepassen"
+
+#: includes/enqueue/class-mybooking-enqueue.php:182
+msgctxt "checkout_form_builder"
+msgid "Enter a valid, unique key and a label."
+msgstr "Voer een geldige, unieke sleutel en een label in."
+
+#: includes/enqueue/class-mybooking-enqueue.php:183
+msgctxt "checkout_form_builder"
+msgid "Enter 1 to 100 options with unique, nonempty values and labels."
+msgstr "Voer 1 tot 100 opties in met unieke, niet-lege waarden en labels."
+
+#: includes/enqueue/class-mybooking-enqueue.php:184
+msgctxt "checkout_form_builder"
+msgid "Fixed field"
+msgstr "Vast veld"
+
+#: includes/enqueue/class-mybooking-enqueue.php:185
+msgctxt "checkout_form_builder"
+msgid "Required if shown"
+msgstr "Verplicht indien getoond"
+
+#: includes/enqueue/class-mybooking-enqueue.php:186
+msgctxt "checkout_form_builder"
+msgid "Unavailable"
+msgstr "Niet beschikbaar"
+
+#: includes/enqueue/class-mybooking-enqueue.php:187
+msgctxt "checkout_form_builder"
+msgid "No fields available for this account."
+msgstr "Voor dit account zijn geen velden beschikbaar."
+
+#: includes/checkout-form/mybooking-checkout-form-section-title-presets.php:31
+msgctxt "checkout_form_builder"
+msgid "Rental options"
+msgstr "Verhuuropties"
+
+msgctxt "checkout_form_builder"
+msgid "Remove field"
+msgstr "Veld verwijderen"
+
+msgctxt "checkout_form_builder"
+msgid "Add separator"
+msgstr "Scheiding toevoegen"
+
+msgctxt "checkout_form_builder"
+msgid "Remove separator"
+msgstr "Scheiding verwijderen"

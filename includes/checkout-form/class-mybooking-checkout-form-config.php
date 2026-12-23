@@ -21,6 +21,7 @@ require_once __DIR__ . '/mybooking-checkout-form-section-templates.php';
  *           'fallback' => string,  // used when preset='custom' and no by_lang override
  *           'by_lang'  => [],      // locale => override string
  *         ],
+ *         'separator_before' => true, // optional, only between visible sections
  *         'subtitle' => [
  *           'fallback' => string,  // default subtitle; no preset, no gettext
  *           'by_lang'  => [],      // locale => override string
@@ -29,12 +30,15 @@ require_once __DIR__ . '/mybooking-checkout-form-section-templates.php';
  *           [
  *             'id'     => string (UUID v4),
  *             'layout' => '1col' | '2col',
- *             'fields' => string[]   // field keys from mybooking_checkout_form_fields(); null = empty slot
+ *             'fields' => string[]   // catalog keys or configured meta keys; null = empty slot
  *           ],
  *           ...
  *         ],
  *       ],
  *       ...
+ *     ],
+ *     'custom_fields' => [ // Optional, keyed by meta_<key>
+ *       'meta_example' => [ 'type' => 'text' | 'select', 'label' => string, 'options' => [] ],
  *     ],
  *     'field_overrides' => [
  *       field_key => [
@@ -105,12 +109,8 @@ class MyBookingCheckoutFormConfig {
   }
 
   /**
-   * Returns the default config: one section, three rows covering the six legacy fields.
-   * Mirrors the current static form layout in mybooking-plugin-complete.php.
-   *
-   * Row 1: customer_name   + customer_surname
-   * Row 2: customer_email  + confirm_customer_email
-   * Row 3: customer_phone  + customer_mobile_phone
+   * Returns the four fixed fields in two rows for new and reset configurations.
+   * A saved layout may also contain the optional email confirmation and mobile phone.
    */
   public static function get_default() {
     return [
@@ -132,12 +132,7 @@ class MyBookingCheckoutFormConfig {
             [
               'id'     => self::uuid(),
               'layout' => '2col',
-              'fields' => [ 'customer_email', 'confirm_customer_email' ],
-            ],
-            [
-              'id'     => self::uuid(),
-              'layout' => '2col',
-              'fields' => [ 'customer_phone', 'customer_mobile_phone' ],
+              'fields' => [ 'customer_email', 'customer_phone' ],
             ],
           ],
         ],
@@ -150,8 +145,8 @@ class MyBookingCheckoutFormConfig {
    * Normalizes a config array into a clean, safe, contract-compliant structure.
    *
    * Guarantees:
-   *  - Only known top-level keys: sections, field_overrides.
-   *  - Five core fields always present (added if missing).
+   *  - Only known top-level keys: sections, field_overrides, optional custom_fields.
+   *  - Four core fields always present (added if missing).
    *  - Core fields required=true enforced in overrides.
    *  - Unknown fields rejected (slot becomes null).
    *  - Duplicate field keys deduplicated (first occurrence wins).
@@ -174,14 +169,9 @@ class MyBookingCheckoutFormConfig {
       return null;
     }
 
-    $catalog     = mybooking_checkout_form_fields();
-    $known_keys  = array_keys( $catalog );
-    $core_fields = [];
-    foreach ( $catalog as $k => $f ) {
-      if ( isset( $f['removable'] ) && $f['removable'] === false ) {
-        $core_fields[] = $k;
-      }
-    }
+    $custom_fields = self::normalize_custom_fields( $config );
+    $known_keys  = array_merge( array_keys( mybooking_checkout_form_fields() ), array_keys( $custom_fields ) );
+    $core_fields = self::get_locked_fields();
 
     $seen_keys    = [];
     $sections_out = [];
@@ -249,12 +239,16 @@ class MyBookingCheckoutFormConfig {
       $title    = self::normalize_section_title( isset( $section['title'] ) ? $section['title'] : '' );
       $subtitle = self::normalize_section_subtitle( isset( $section['subtitle'] ) ? $section['subtitle'] : '' );
 
-      $sections_out[] = [
+      $normalized_section = [
         'id'       => $sec_id,
         'title'    => $title,
         'subtitle' => $subtitle,
         'rows'     => $rows_out,
       ];
+      if ( isset( $section['separator_before'] ) && $section['separator_before'] === true ) {
+        $normalized_section['separator_before'] = true;
+      }
+      $sections_out[] = $normalized_section;
     }
 
     // Ensure all core fields are present in the form.
@@ -301,6 +295,10 @@ class MyBookingCheckoutFormConfig {
         }
       }
     }
+
+    // Definitions travel with their placed fields. Empty legacy sections keep their structure.
+    $custom_fields = array_intersect_key( $custom_fields, array_fill_keys( $seen_keys, true ) );
+    $known_keys = array_merge( array_keys( mybooking_checkout_form_fields() ), array_keys( $custom_fields ) );
 
     // Normalize field_overrides.
     $raw_overrides = isset( $config['field_overrides'] ) && is_array( $config['field_overrides'] )
@@ -353,10 +351,71 @@ class MyBookingCheckoutFormConfig {
       }
     }
 
-    return [
+    $normalized = [
       'sections'        => $sections_out,
       'field_overrides' => $overrides_out,
     ];
+    if ( $custom_fields ) {
+      $normalized['custom_fields'] = $custom_fields;
+    }
+    return $normalized;
+  }
+
+  private static function normalize_custom_fields( $config ) {
+    $raw_fields = $config['custom_fields'] ?? [];
+    if ( ! is_array( $raw_fields ) ) {
+      return [];
+    }
+
+    $fields = [];
+    foreach ( $raw_fields as $key => $raw ) {
+      if ( ! is_string( $key ) || ! preg_match( '/\Ameta_[a-z][a-z0-9_]{0,47}\z/', $key )
+        || in_array( substr( $key, 5 ), [ 'constructor', 'prototype' ], true ) || ! is_array( $raw ) ) {
+        continue;
+      }
+
+      $type  = $raw['type'] ?? '';
+      $label = isset( $raw['label'] ) && is_string( $raw['label'] ) ? sanitize_text_field( $raw['label'] ) : '';
+      if ( $label === '' || ! in_array( $type, [ 'text', 'select' ], true ) ) {
+        continue;
+      }
+
+      $field = [ 'type' => $type, 'label' => $label ];
+      if ( $type === 'select' ) {
+        $options = [];
+        $seen = [];
+        $raw_options = $raw['options'] ?? [];
+        foreach ( is_array( $raw_options ) ? array_slice( $raw_options, 0, 100 ) : [] as $option ) {
+          if ( ! is_array( $option ) || ! isset( $option['value'], $option['label'] )
+            || ! is_string( $option['value'] ) || ! is_string( $option['label'] ) ) {
+            continue;
+          }
+          $value = sanitize_text_field( $option['value'] );
+          $option_label = sanitize_text_field( $option['label'] );
+          if ( $value !== '' && strpos( $value, '|' ) === false && $option_label !== '' && ! isset( $seen[ $value ] ) ) {
+            $options[] = [ 'value' => $value, 'label' => $option_label ];
+            $seen[ $value ] = true;
+          }
+        }
+        if ( ! $options ) {
+          continue;
+        }
+        $field['options'] = $options;
+      }
+      $fields[ $key ] = $field;
+    }
+    return $fields;
+  }
+
+  /** Add stored meta definitions to the Renting renderer catalog. */
+  public static function get_custom_field_catalog( $config ) {
+    $fields = self::normalize_custom_fields( $config );
+    foreach ( $fields as $key => &$field ) {
+      $field['runtime_name'] = 'meta[' . substr( $key, 5 ) . ']';
+      $field['engine_targets'] = [ 'renting' ];
+    }
+    unset( $field );
+    return $fields;
   }
 
   /**
@@ -374,7 +433,7 @@ class MyBookingCheckoutFormConfig {
       return new WP_Error( 'missing_sections', __( 'Config must contain a sections array.', 'mybooking-reservation-engine' ) );
     }
 
-    $known_fields   = array_keys( mybooking_checkout_form_fields() );
+    $known_fields   = array_merge( array_keys( mybooking_checkout_form_fields() ), array_keys( self::normalize_custom_fields( $config ) ) );
     $locked_fields  = self::get_locked_fields();
     $fields_in_form = [];
 

@@ -695,8 +695,8 @@ msgstr ""
 
 #: includes/settings/mybooking-plugin-settings.php:87
 msgctxt "settings_context"
-msgid "Generated pages and components"
-msgstr ""
+msgid "Pages and components"
+msgstr "Pagine e componenti"
 
 #: includes/settings/mybooking-plugin-settings.php:90
 msgctxt "settings_context"
@@ -5264,10 +5264,6 @@ msgid "Remove row"
 msgstr "Rimuovi riga"
 
 msgctxt "checkout_form_builder"
-msgid "Remove"
-msgstr "Rimuovi"
-
-msgctxt "checkout_form_builder"
 msgid "Required"
 msgstr "Obbligatorio"
 
@@ -5689,8 +5685,8 @@ msgid "Activities"
 msgstr "Attività"
 
 msgctxt "checkout_form_builder"
-msgid "Activity customer vehicle"
-msgstr "Veicolo del cliente dell'attività"
+msgid "Customer vehicle"
+msgstr "Veicolo del cliente"
 
 msgctxt "checkout_form_builder"
 msgid "Automatic (MyBooking API)"
@@ -5903,3 +5899,125 @@ msgstr "Indirizzo di riconsegna per il ritorno"
 msgctxt "renting_complete"
 msgid "Number of people"
 msgstr "Numero di persone"
+
+#: includes/enqueue/class-mybooking-enqueue.php:167
+msgctxt "checkout_form_builder"
+msgid "Add field"
+msgstr "Aggiungi campo"
+
+#: includes/enqueue/class-mybooking-enqueue.php:168
+msgctxt "checkout_form_builder"
+msgid "MyBooking field"
+msgstr "Campo MyBooking"
+
+#: includes/enqueue/class-mybooking-enqueue.php:169
+msgctxt "checkout_form_builder"
+msgid "Custom field"
+msgstr "Campo personalizzato"
+
+#: includes/enqueue/class-mybooking-enqueue.php:170
+msgctxt "checkout_form_builder"
+msgid "Edit custom field"
+msgstr "Modifica campo personalizzato"
+
+#: includes/enqueue/class-mybooking-enqueue.php:171
+msgctxt "checkout_form_builder"
+msgid "Field source"
+msgstr "Origine del campo"
+
+#: includes/enqueue/class-mybooking-enqueue.php:172
+msgctxt "checkout_form_builder"
+msgid "Choose a field"
+msgstr "Scegli un campo"
+
+#: includes/enqueue/class-mybooking-enqueue.php:173
+msgctxt "checkout_form_builder"
+msgid "Custom fields are sent with Renting reservations."
+msgstr "I campi personalizzati vengono inviati con le prenotazioni di noleggio o alloggio."
+
+#: includes/enqueue/class-mybooking-enqueue.php:174
+msgctxt "checkout_form_builder"
+msgid "Field key"
+msgstr "Chiave del campo"
+
+#: includes/enqueue/class-mybooking-enqueue.php:175
+msgctxt "checkout_form_builder"
+msgid "Start with a letter. Use lowercase letters, numbers and underscores."
+msgstr "Inizia con una lettera. Usa lettere minuscole, numeri e trattini bassi."
+
+#: includes/enqueue/class-mybooking-enqueue.php:176
+msgctxt "checkout_form_builder"
+msgid "Field type"
+msgstr "Tipo di campo"
+
+#: includes/enqueue/class-mybooking-enqueue.php:177
+msgctxt "checkout_form_builder"
+msgid "Text"
+msgstr "Testo"
+
+#: includes/enqueue/class-mybooking-enqueue.php:178
+msgctxt "checkout_form_builder"
+msgid "Dropdown"
+msgstr "Elenco a discesa"
+
+#: includes/enqueue/class-mybooking-enqueue.php:179
+msgctxt "checkout_form_builder"
+msgid "Options, one per line (value | label)"
+msgstr "Opzioni, una per riga (valore | etichetta)"
+
+#: includes/enqueue/class-mybooking-enqueue.php:180
+msgctxt "checkout_form_builder"
+msgid "Cancel"
+msgstr "Annulla"
+
+#: includes/enqueue/class-mybooking-enqueue.php:181
+msgctxt "checkout_form_builder"
+msgid "Apply"
+msgstr "Applica"
+
+#: includes/enqueue/class-mybooking-enqueue.php:182
+msgctxt "checkout_form_builder"
+msgid "Enter a valid, unique key and a label."
+msgstr "Inserisci una chiave valida e univoca e un’etichetta."
+
+#: includes/enqueue/class-mybooking-enqueue.php:183
+msgctxt "checkout_form_builder"
+msgid "Enter 1 to 100 options with unique, nonempty values and labels."
+msgstr "Inserisci da 1 a 100 opzioni con valori ed etichette univoci e non vuoti."
+
+#: includes/enqueue/class-mybooking-enqueue.php:184
+msgctxt "checkout_form_builder"
+msgid "Fixed field"
+msgstr "Campo fisso"
+
+#: includes/enqueue/class-mybooking-enqueue.php:185
+msgctxt "checkout_form_builder"
+msgid "Required if shown"
+msgstr "Obbligatorio se visualizzato"
+
+#: includes/enqueue/class-mybooking-enqueue.php:186
+msgctxt "checkout_form_builder"
+msgid "Unavailable"
+msgstr "Non disponibile"
+
+#: includes/enqueue/class-mybooking-enqueue.php:187
+msgctxt "checkout_form_builder"
+msgid "No fields available for this account."
+msgstr "Nessun campo disponibile per questo account."
+
+#: includes/checkout-form/mybooking-checkout-form-section-title-presets.php:31
+msgctxt "checkout_form_builder"
+msgid "Rental options"
+msgstr "Opzioni di noleggio"
+
+msgctxt "checkout_form_builder"
+msgid "Remove field"
+msgstr "Rimuovi campo"
+
+msgctxt "checkout_form_builder"
+msgid "Add separator"
+msgstr "Aggiungi separatore"
+
+msgctxt "checkout_form_builder"
+msgid "Remove separator"
+msgstr "Rimuovi separatore"

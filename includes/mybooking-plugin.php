@@ -211,8 +211,14 @@ if ( ! defined( 'ABSPATH' ) ) exit;
       add_action( 'wp_ajax_nopriv_mybooking_contact', array( $this, 'wp_contact_ajax_handler' ) );
 
       // == Builder profile preferences AJAX handlers (admin only)
-      add_action( 'wp_ajax_mbcf_save_profile_prefs',    array( $this, 'mbcf_save_profile_prefs_handler' ) );
-      add_action( 'wp_ajax_mbcf_flush_profile_cache',   array( $this, 'mbcf_flush_profile_cache_handler' ) );
+      foreach ( [ 'mybooking_plugin_settings_connection', 'mybooking_plugin_settings_configuration', 'mybooking_plugin_onboarding_business_info' ] as $option ) {
+        add_action( 'add_option_' . $option, array( 'MyBookingAccountSettings', 'flush_cache' ), 10, 0 );
+        add_action( 'update_option_' . $option, array( 'MyBookingAccountSettings', 'flush_cache' ), 10, 0 );
+        add_action( 'delete_option_' . $option, array( 'MyBookingAccountSettings', 'flush_cache' ), 10, 0 );
+      }
+
+      add_action( 'wp_ajax_mbcf_save_profile_prefs',  array( $this, 'mbcf_save_profile_prefs_handler' ) );
+      add_action( 'wp_ajax_mbcf_flush_profile_cache', array( $this, 'mbcf_flush_profile_cache_handler' ) );
 
       // == Shortcodes
       $shortcodes = new MybookingEngineShortcodes();
@@ -1335,15 +1341,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
         'show_all' => ! empty( $prefs['show_all'] ),
       );
       if ( $mode === 'manual' ) {
-        $allowed_engines = array( 'renting', 'activities', 'transfers' );
         $engines_raw = isset( $prefs['engines'] ) && is_array( $prefs['engines'] ) ? $prefs['engines'] : array();
-        $clean['engines'] = array_values( array_filter( $engines_raw, function( $e ) use ( $allowed_engines ) {
-          return in_array( $e, $allowed_engines, true );
-        } ) );
-        // Normalize empty engines to all-engines so prefs and profile stay consistent.
-        if ( empty( $clean['engines'] ) ) {
-          $clean['engines'] = array( 'renting', 'activities', 'transfers' );
-        }
+        $clean['engines'] = MyBookingAccountSettings::get_manual_engines( $engines_raw );
         $allowed_bls = array( 'vehicle', 'boat', 'accommodation', 'generic' );
         $bl = isset( $prefs['renting_business_line'] ) ? $prefs['renting_business_line'] : 'generic';
         $clean['renting_business_line'] = in_array( $bl, $allowed_bls, true ) ? $bl : 'generic';
@@ -1355,6 +1354,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
         'prefs'           => $clean,
         'profile'         => $profile,
         'engine_required' => $engine_required,
+        'available_fields' => MyBookingCheckoutFormRenderer::get_available_field_keys( mybooking_checkout_form_fields(), $profile, $clean['show_all'] ),
       ) );
     }
 
@@ -1371,9 +1371,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
       MyBookingAccountSettings::flush_cache();
       $profile         = MyBookingAccountSettings::get_account_profile();
       $engine_required = MyBookingAccountSettings::get_engine_required( $profile );
+      $prefs           = MyBookingAccountSettings::get_profile_preferences();
       wp_send_json_success( array(
         'profile'         => $profile,
         'engine_required' => $engine_required,
+        'available_fields' => MyBookingCheckoutFormRenderer::get_available_field_keys( mybooking_checkout_form_fields(), $profile, ! empty( $prefs['show_all'] ) ),
       ) );
     }
 

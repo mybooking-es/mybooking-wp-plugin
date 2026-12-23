@@ -39,7 +39,7 @@
   var BUILDER_ID = 'mybooking-checkout-form-builder';
   var INPUT_ID   = 'mybooking-checkout-form-config-input';
 
-  var PARENT_GROUP_ORDER = ['general', 'accommodation', 'driver', 'vehicles', 'boats', 'activities', 'transfers'];
+  var PARENT_GROUP_ORDER = ['general', 'accommodation', 'driver', 'vehicles', 'boats', 'activities'];
 
   var CUSTOMER_DETAILS_STRINGS = [
     "Customer's details", "Dades del client", "Kundendaten", "Datos del cliente",
@@ -58,7 +58,9 @@
     profile:            null,  // from data-profile (account profile object)
     profilePreferences: null,  // from data-profile-preferences (mode + engines + renting_business_line)
     engineRequired:     [],    // from data-engine-required (array of field keys forced required by engine)
-    showAll:            false  // true when profilePreferences.mode === 'show_all'
+    availableFields:    [],
+    templatesOpen:      false,
+    profileOpen:        false
   };
 
   // Monotonic counter for profile AJAX requests. Handlers increment before each request;
@@ -121,7 +123,7 @@
   }
 
   function langShortCode(locale) {
-    var parts = locale.split('_');
+    var parts = locale.split(/[-_]/);
     return (parts[0] || locale).toLowerCase().substring(0, 3);
   }
 
@@ -132,48 +134,21 @@
   // ── Profile helpers (P3.1) ──────────────────────────────────────────────────
 
   function computeActiveEngines() {
-    var prefs = state.profilePreferences;
-    if (prefs && prefs.mode === 'manual' && prefs.engines && prefs.engines.length) {
-      return prefs.engines;
-    }
-    return state.profile && state.profile.engines ? state.profile.engines : ['renting', 'activities', 'transfers'];
+    return state.profile ? state.profile.engines : [];
   }
 
   function computeRentingBL() {
-    var prefs = state.profilePreferences;
-    if (prefs && prefs.mode === 'manual' && prefs.renting_business_line) {
-      return prefs.renting_business_line;
-    }
-    return state.profile ? (state.profile.renting_business_line || 'generic') : 'generic';
+    return state.profile ? state.profile.renting_business_line : 'generic';
   }
 
   function isFieldVisible(fieldKey) {
-    var f = state.fields[fieldKey];
-    if (!f) return true;
-    // Account-feature guard for engine specials: must come before showAll to prevent
-    // exposing feature-gated specials when feature is not enabled.
-    if (f.special) {
-      var feats = state.profile && state.profile.features ? state.profile.features : {};
-      if (fieldKey === 'slot_time_from' && !feats.delivery_slots) return false;
-      if (fieldKey === 'with_optional_external_driver' && !feats.optional_external_driver) return false;
-    }
-    if (state.showAll) return true;
-    if (!f.engine_targets || !f.engine_targets.length) return true;
-    var activeEngines = computeActiveEngines();
-    var engineMatch = f.engine_targets.some(function (e) { return activeEngines.indexOf(e) !== -1; });
-    if (!engineMatch) return false;
-    if (f.engine_targets.indexOf('renting') === -1) return true;
-    if (activeEngines.indexOf('renting') === -1) return true;
-    var rentingBL = computeRentingBL();
-    if (rentingBL === 'generic') return true;
-    if (!f.business_lines || !f.business_lines.length) return true;
-    return f.business_lines.indexOf('common') !== -1 || f.business_lines.indexOf(rentingBL) !== -1;
+    return state.availableFields.indexOf(fieldKey) !== -1;
   }
 
   function isTemplateVisible(tplKey) {
-    if (state.showAll) return true;
     var tpl = state.sectionTemplates[tplKey];
     if (!tpl) return false;
+    if (tpl.always_visible) return computeActiveEngines().indexOf('renting') !== -1;
     return tpl.rows.some(function (row) {
       return row.some(function (fieldKey) {
         return fieldKey && isFieldVisible(fieldKey);
@@ -209,13 +184,13 @@
     return str(groupMap[bl] || ('family_' + bl), bl);
   }
 
-  function applyProfileUpdate(newPrefs, newProfile, newEngineRequired) {
+  function applyProfileUpdate(newPrefs, newProfile, newEngineRequired, availableFields) {
     if (newPrefs) {
       state.profilePreferences = newPrefs;
-      state.showAll = !!(newPrefs.show_all);
     }
     if (newProfile) { state.profile = newProfile; }
     if (newEngineRequired) { state.engineRequired = newEngineRequired; }
+    if (availableFields) { state.availableFields = availableFields; }
   }
 
   function saveProfilePreferences(nextPrefs) {
@@ -243,13 +218,12 @@
       success: function (resp) {
         if (seq !== _profileReqSeq) return; // stale: a newer request already owns state
         if (resp && resp.success && resp.data) {
-          applyProfileUpdate(resp.data.prefs, resp.data.profile, resp.data.engine_required);
+          applyProfileUpdate(resp.data.prefs, resp.data.profile, resp.data.engine_required, resp.data.available_fields);
         } else {
           // Server returned an invalid/failed response: restore authoritative snapshot
           state.profilePreferences = snapshot.profilePreferences;
           state.profile            = snapshot.profile;
           state.engineRequired     = snapshot.engineRequired;
-          state.showAll = !!(state.profilePreferences && state.profilePreferences.show_all);
           announce(str('profile_unavailable', 'Profile detection unavailable'));
         }
         render();
@@ -259,7 +233,6 @@
         state.profilePreferences = snapshot.profilePreferences;
         state.profile            = snapshot.profile;
         state.engineRequired     = snapshot.engineRequired;
-        state.showAll = !!(state.profilePreferences && state.profilePreferences.show_all);
         render();
         announce(str('profile_unavailable', 'Profile detection unavailable'));
       }
@@ -323,23 +296,6 @@
     if (members.length <= 1) return;
     members.forEach(function (key) {
       $scope.find('.mbcf-tpl-field-check[data-field="' + key + '"]').prop('checked', checked);
-    });
-  }
-
-  function normalizeAtomicCheckboxState($scope) {
-    var groups = {};
-    $scope.find('.mbcf-tpl-field-check:checked').each(function () {
-      var key = $(this).data('field');
-      var field = state.fields[key];
-      var group = field && field.atomic_group ? field.atomic_group : '';
-      if (group) groups[group] = true;
-    });
-    Object.keys(groups).forEach(function (group) {
-      Object.keys(state.fields).forEach(function (key) {
-        if (state.fields[key] && state.fields[key].atomic_group === group) {
-          $scope.find('.mbcf-tpl-field-check[data-field="' + key + '"]').prop('checked', true);
-        }
-      });
     });
   }
 
@@ -421,37 +377,44 @@
     return title.fallback || '';
   }
 
-  function buildLocalizedTextPills(byLang, cssModifier) {
-    if (!state.langs.length) return '';
-    byLang = byLang || {};
-    var pills = '';
-    state.langs.forEach(function (lang) {
-      var val      = byLang[lang] || '';
-      var hasVal   = !!(val && val.trim && val.trim());
-      var friendly = langFriendlyName(lang);
-      var status   = hasVal ? str('translated', 'Translated') : str('not_translated', 'Not translated');
-      var ariaLabel = friendly + ' — ' + status;
-      pills += '<span class="mbcf-lang-pill mbcf-lang-pill--' + (hasVal ? 'set' : 'empty') + '"'
-        + ' title="' + escAttr(friendly) + '"'
-        + ' aria-label="' + escAttr(ariaLabel) + '">'
-        + escHtml(langShortCode(lang))
-        + '</span>';
+  function hasLocalizedText(value) {
+    return typeof value === 'string' && value.trim() !== '';
+  }
+
+  function buildLanguagePills(byLang, prop) {
+    return state.langs.map(function (lang) {
+      var value = byLang[lang];
+      if (prop && value) value = value[prop];
+      var hasValue = hasLocalizedText(value);
+      var status = hasValue ? str('translated', 'Translated') : str('not_translated', 'Not translated');
+      var description = langFriendlyName(lang) + ' — ' + status;
+      return '<span class="mbcf-lang-pill mbcf-lang-pill--' + (hasValue ? 'set' : 'empty') + '"'
+        + ' title="' + escAttr(description) + '" aria-label="' + escAttr(description) + '">'
+        + escHtml(langShortCode(lang)) + '</span>';
+    }).join('');
+  }
+
+  function includeSavedLanguages(config) {
+    function include(byLang, isField) {
+      Object.keys(byLang || {}).forEach(function (lang) {
+        var value = byLang[lang];
+        var translated = isField
+          ? value && (hasLocalizedText(value.label) || hasLocalizedText(value.placeholder))
+          : hasLocalizedText(value);
+        if (translated && /^[a-z]{2,3}(?:[-_][a-z0-9]+)*$/i.test(lang) && state.langs.indexOf(lang) === -1) {
+          state.langs.push(lang);
+        }
+      });
+    }
+
+    config.sections.forEach(function (section) {
+      include(section.title.by_lang);
+      include(section.subtitle.by_lang);
     });
-    return pills
-      ? '<div class="mbcf-section-' + cssModifier + '-langs">'
-        + pills
-        + '</div>'
-      : '';
-  }
-
-  function buildSectionTitlePills(section) {
-    var byLang = (section.title && section.title.by_lang) ? section.title.by_lang : {};
-    return buildLocalizedTextPills(byLang, 'title');
-  }
-
-  function buildSectionSubtitlePills(section) {
-    var byLang = (section.subtitle && section.subtitle.by_lang) ? section.subtitle.by_lang : {};
-    return buildLocalizedTextPills(byLang, 'subtitle');
+    Object.keys(config.field_overrides).forEach(function (key) {
+      var override = config.field_overrides[key];
+      if (override) include(override.by_lang, true);
+    });
   }
 
   function isSectionTitleCustomized(section) {
@@ -558,6 +521,7 @@
     }).then(function (confirmed) {
       if (!confirmed) return;
       state.config = normalizeConfigShape(deepClone(state.defaultConfig));
+      loadCustomFields();
       syncInput();
       render();
       showResetNotice();
@@ -600,7 +564,7 @@
     if (!ov || !ov.by_lang) return false;
     var langs = Object.keys(ov.by_lang);
     for (var i = 0; i < langs.length; i++) {
-      if (ov.by_lang[langs[i]] && ov.by_lang[langs[i]][prop]) return true;
+      if (ov.by_lang[langs[i]] && hasLocalizedText(ov.by_lang[langs[i]][prop])) return true;
     }
     return false;
   }
@@ -783,7 +747,7 @@
     var result = [];
     tpl.rows.forEach(function (row) {
       row.forEach(function (k) {
-        if (k && isFieldVisible(k)) result.push(k);
+        if (k && state.fields[k] && isFieldVisible(k)) result.push(k);
       });
     });
     return result;
@@ -806,8 +770,6 @@
     var selectedFields = options.selectedFields;
     var rows           = options.rows;
     var title          = options.title;
-    var allowEmptyFields = !!options.allowEmptyFields;
-
     var uniqueSelected = [];
     var fieldCatalog   = state.fields;
     for (var si = 0; si < selectedFields.length; si++) {
@@ -818,24 +780,17 @@
       uniqueSelected.push(sk);
     }
 
-    if (!allowEmptyFields && uniqueSelected.length === 0) { return; }
+    if (uniqueSelected.length === 0) { return; }
 
     var snapshot = deepClone(state.config);
 
     try {
-      uniqueSelected.forEach(function (key) {
-        state.config.sections.forEach(function (s) {
-          s.rows.forEach(function (r) {
-            for (var fi = 0; fi < r.fields.length; fi++) {
-              if (r.fields[fi] === key) { r.fields[fi] = null; }
-            }
-          });
-        });
-      });
-
-      state.config.sections.forEach(function (s) {
-        s.rows = s.rows.filter(function (r) {
-          return r.fields.some(function (k) { return k !== null; });
+      state.config.sections.forEach(function (section) {
+        section.rows = section.rows.filter(function (row) {
+          var movingFields = row.fields.some(function (key) { return uniqueSelected.indexOf(key) !== -1; });
+          if (!movingFields) return true;
+          row.fields = row.fields.map(function (key) { return uniqueSelected.indexOf(key) !== -1 ? null : key; });
+          return row.fields.some(function (key) { return key !== null; });
         });
       });
 
@@ -858,6 +813,7 @@
         seen[allInForm[di]] = true;
       }
 
+      state.templatesOpen = false;
       syncInput();
       render();
 
@@ -880,7 +836,9 @@
     if (!tpl) { return; }
 
     var tplVisibleKeys = visibleTemplateFields(templateKey);
-    selectedFields = normalizeAtomicSelection(selectedFields, tplVisibleKeys);
+    selectedFields = normalizeAtomicSelection(selectedFields.filter(function (key) {
+      return tplVisibleKeys.indexOf(key) !== -1;
+    }), tplVisibleKeys);
 
     var newRows = [];
     tpl.rows.forEach(function (catalogRow) {
@@ -899,49 +857,7 @@
       allowedFields:   tplVisibleKeys,
       selectedFields:  selectedFields,
       rows:            newRows,
-      title:           { preset: tpl.title_preset, fallback: '', by_lang: {} },
-      allowEmptyFields: false
-    });
-  }
-
-  function insertCustomSection(title, selectedFields) {
-    var allFieldKeys = Object.keys(state.fields);
-    var inForm = fieldsInForm();
-    var allowedFields = allFieldKeys.filter(function (key) {
-      return isFieldVisible(key) || inForm.indexOf(key) !== -1;
-    });
-    selectedFields = normalizeAtomicSelection(selectedFields, allowedFields);
-    var rows = [];
-    var coveredKeys = {};
-
-    Object.keys(state.sectionTemplates).forEach(function (tplKey) {
-      var tpl = state.sectionTemplates[tplKey];
-      tpl.rows.forEach(function (catalogRow) {
-        catalogRow.forEach(function (k) { if (k) coveredKeys[k] = true; });
-        var picked = catalogRow.filter(function (k) {
-          return k && selectedFields.indexOf(k) !== -1;
-        });
-        if (!picked.length) return;
-        if (picked.length >= 2) {
-          rows.push({ id: uuid(), layout: '2col', fields: [picked[0], picked[1]] });
-        } else {
-          rows.push({ id: uuid(), layout: '1col', fields: [picked[0]] });
-        }
-      });
-    });
-
-    allFieldKeys.forEach(function (k) {
-      if (!coveredKeys[k] && selectedFields.indexOf(k) !== -1) {
-        rows.push({ id: uuid(), layout: '1col', fields: [k] });
-      }
-    });
-
-    insertSectionFromPlan({
-      allowedFields:   allowedFields,
-      selectedFields:  selectedFields,
-      rows:            rows,
-      title:           { preset: 'custom', fallback: title.trim(), by_lang: {} },
-      allowEmptyFields: true
+      title:           { preset: tpl.title_preset, fallback: '', by_lang: {} }
     });
   }
 
@@ -986,19 +902,26 @@
     return state.fields[key].label || key;
   }
 
-  function buildLangPills(key, prop) {
-    var ov     = state.config.field_overrides[key];
-    var byLang = ov && ov.by_lang ? ov.by_lang : {};
-    var pills  = '';
-    state.langs.forEach(function (lang) {
-      var val    = byLang[lang] && byLang[lang][prop];
-      var hasVal = !!(val && val.trim && val.trim());
-      pills += '<span class="mbcf-lang-pill mbcf-lang-pill--' + (hasVal ? 'set' : 'empty') + '"'
-        + ' title="' + escAttr(langFriendlyName(lang)) + '">'
-        + escHtml(langShortCode(lang))
-        + '</span>';
-    });
-    return pills;
+  function renderFieldTranslationTags(key) {
+    var override = state.config.field_overrides[key] || {};
+    var byLang = override.by_lang || {};
+    var tags = '';
+    if (hasOverrideText(key, 'label')) {
+      tags += '<span class="mbcf-slot-tag mbcf-slot-tag--label">'
+        + escHtml(str('tag_label', 'Label')) + buildLanguagePills(byLang, 'label') + '</span>';
+    }
+    if (hasOverrideText(key, 'placeholder')) {
+      tags += '<span class="mbcf-slot-tag mbcf-slot-tag--placeholder">'
+        + escHtml(str('tag_placeholder', 'PH')) + buildLanguagePills(byLang, 'placeholder') + '</span>';
+    }
+    return tags;
+  }
+
+  function refreshFieldTranslationTags($input, key) {
+    var $tags = $input.closest('.mbcf-slot--filled').children('.mbcf-slot-tags');
+    $tags.children('.mbcf-slot-tag--label, .mbcf-slot-tag--placeholder').remove();
+    $tags.prepend(renderFieldTranslationTags(key));
+    $tags.toggle($tags.children().length > 0);
   }
 
   function renderLocTextEditor(section, type, localizedText, labelStr, getPlaceholder) {
@@ -1007,13 +930,13 @@
 
     var activeLang    = state.defaultLang || (state.langs.length ? state.langs[0] : '');
     var langsToRender = state.langs.length ? state.langs : (activeLang ? [activeLang] : ['']);
-    var isMultiLang   = langsToRender.length > 1;
+    var showLanguageTabs = langsToRender.length > 1 || hasLocalizedText(byLang[activeLang]);
 
     var editorId = 'mbcf-section-' + type + '-editor-' + section.id;
 
     var html = '<div class="mbcf-section-' + type + '-editor" id="' + escAttr(editorId) + '" style="display:none">';
 
-    if (!isMultiLang) {
+    if (!showLanguageTabs) {
       html += '<div class="mbcf-field-settings-row">'
         + '<span class="mbcf-field-settings-label">' + labelStr + '</span>'
         + '<input type="text" class="mbcf-section-' + type + '-fallback"'
@@ -1034,7 +957,9 @@
       langsToRender.forEach(function (lang) {
         var isActive = (lang === activeLang);
         html += '<button type="button"'
-          + ' class="mbcf-section-' + type + '-tab mbcf-lang-tab' + (isActive ? ' mbcf-lang-tab--active' : '') + '"'
+          + ' class="mbcf-section-' + type + '-tab mbcf-lang-tab'
+          + (isActive ? ' mbcf-lang-tab--active' : '')
+          + (hasLocalizedText(byLang[lang]) ? ' mbcf-lang-tab--translated' : '') + '"'
           + ' data-section-' + type + '="' + escAttr(section.id) + '" data-lang="' + escAttr(lang) + '"'
           + ' title="' + escAttr(lang) + '">'
           + escHtml(langFriendlyName(lang))
@@ -1098,10 +1023,10 @@
     var p         = state.profile;
     var noProfile = !p || p.source === 'fallback';
 
-    var html = '<div class="mbcf-sidebar-panel mbcf-profile-toolbar">'
-      + '<h3 class="mbcf-sidebar-panel__title">'
+    var html = '<details class="mbcf-sidebar-panel mbcf-profile-toolbar"' + (state.profileOpen ? ' open' : '') + '>'
+      + '<summary class="mbcf-sidebar-panel__title">'
         + escHtml(str('profile_business_profile', 'Business profile'))
-      + '</h3>';
+      + '</summary>';
 
     // Mode selector (2 radios only — show_all is a separate checkbox)
     html += '<div class="mbcf-profile-mode">';
@@ -1180,8 +1105,7 @@
       html += '<div class="mbcf-profile-manual-engines">';
       [
         { value: 'renting',    key: 'engine_renting',   fb: 'Renting'    },
-        { value: 'activities', key: 'group_activities',  fb: 'Activities' },
-        { value: 'transfers',  key: 'group_transfers',   fb: 'Transfers'  }
+        { value: 'activities', key: 'group_activities',  fb: 'Activities' }
       ].forEach(function (eng) {
         html += '<label class="mbcf-profile-manual-engine">'
           + '<input type="checkbox" class="mbcf-profile-engine-check"'
@@ -1214,7 +1138,7 @@
       html += '</div>';
     }
 
-    html += '</div>';
+    html += '</details>';
     return html;
   }
 
@@ -1232,11 +1156,14 @@
       if (f.has_intl_tel) typeBadges += '<span class="mbcf-badge mbcf-badge--tel">' + escHtml(str('badge_tel', 'tel')) + '</span>';
       if (f.special)      typeBadges += '<span class="mbcf-badge mbcf-badge--special">&#9670;</span>';
 
+      var removeFieldLabel = str('remove_field', 'Remove field');
       var removeBtn = locked
         ? '<span class="mbcf-locked dashicons dashicons-lock" title="' + escAttr(str('field_required', 'Required')) + '"></span>'
         : '<button type="button" class="mbcf-remove-field button-link"'
             + ' data-row="' + row.id + '" data-slot="' + slotIndex + '"'
-            + ' title="' + escAttr(str('remove_field', 'Remove')) + '">&#x2715;</button>';
+            + ' title="' + escAttr(removeFieldLabel) + '">'
+            + '<span aria-hidden="true">&#x2715;</span>'
+            + '<span>' + escHtml(removeFieldLabel) + '</span></button>';
 
       var forcedByEngine  = isEngineForced(key);
       var forcedByAccount = isAccountRequired(key);
@@ -1244,33 +1171,21 @@
       var savedRequired   = (override.required !== undefined) ? override.required : (f.required || false);
       var currentRequired = forcedRequired ? true : savedRequired;
 
-      if (forcedByAccount) {
+      if (locked) {
+        typeBadges += '<span class="mbcf-badge mbcf-badge--required-forced">'
+          + escHtml(str('badge_fixed', 'Fixed field')) + '</span>';
+      } else if (forcedByAccount) {
         typeBadges += '<span class="mbcf-badge mbcf-badge--required-forced">'
           + escHtml(str('badge_required_by_account', 'Required by account')) + '</span>';
       } else if (forcedByEngine) {
         typeBadges += '<span class="mbcf-badge mbcf-badge--required-forced">'
-          + escHtml(str('badge_required_by_engine', 'Required by engine')) + '</span>';
+          + escHtml(str('badge_required_when_shown', 'Required if shown')) + '</span>';
       }
-      var multiLang = state.langs.length > 1;
-      var tags = '';
-      if (hasOverrideText(key, 'label')) {
-        tags += '<span class="mbcf-slot-tag mbcf-slot-tag--label">'
-          + escHtml(str('tag_label', 'Label'))
-          + (multiLang ? buildLangPills(key, 'label') : '')
-          + '</span>';
-      }
-      if (hasOverrideText(key, 'placeholder')) {
-        tags += '<span class="mbcf-slot-tag mbcf-slot-tag--placeholder">'
-          + escHtml(str('tag_placeholder', 'PH'))
-          + (multiLang ? buildLangPills(key, 'placeholder') : '')
-          + '</span>';
-      }
+      var tags = renderFieldTranslationTags(key);
       if (currentRequired) {
         tags += '<span class="mbcf-slot-tag mbcf-slot-tag--required">' + escHtml(str('tag_required', 'Req.')) + '</span>';
       }
-      var tagsHtml = tags
-        ? '<div class="mbcf-slot-tags">' + tags + '</div>'
-        : '';
+      var tagsHtml = '<div class="mbcf-slot-tags"' + (tags ? '' : ' style="display:none"') + '>' + tags + '</div>';
 
       var activeLang = state.defaultLang || (state.langs.length ? state.langs[0] : '');
       var langsToRender = state.langs.length ? state.langs : (activeLang ? [activeLang] : ['']);
@@ -1332,7 +1247,7 @@
           // Precedence: account > engine (matches badge order above).
           var forcedNote = forcedByAccount
             ? str('badge_required_by_account', 'Required by account')
-            : str('badge_required_by_engine', 'Required by engine');
+            : str('badge_required_when_shown', 'Required if shown');
           requiredCheckHtml += ' <em class="mbcf-forced-note">(' + escHtml(forcedNote) + ')</em>';
         }
         requiredCheckHtml += '</label></div>';
@@ -1342,6 +1257,8 @@
         + tabsHtml
         + langContentsHtml
         + requiredCheckHtml
+        + (f.custom ? '<button type="button" class="mbcf-edit-meta button-link" data-field="' + escAttr(key) + '">'
+          + escHtml(str('meta_edit', 'Edit custom field')) + '</button>' : '')
         + '<div class="mbcf-field-settings-row mbcf-field-settings-row--actions">'
           + '<button type="button" class="mbcf-field-settings-close button button-small">'
             + str('field_settings_done', '&#10003; Done') + '</button>'
@@ -1360,9 +1277,10 @@
             + ' data-field="' + escAttr(key) + '"'
             + ' title="' + escAttr(str('field_settings', 'Field settings')) + '">'
             + '<span class="dashicons dashicons-edit"></span></button>'
-          + removeBtn
+          + (locked ? removeBtn : '')
         + '</div>'
         + tagsHtml
+        + (locked ? '' : '<div class="mbcf-slot-actions">' + removeBtn + '</div>')
         + settingsPanel
         + '</div>';
     }
@@ -1387,74 +1305,67 @@
       + '<button type="button" class="mbcf-remove-row button-link" data-row="' + row.id + '"'
         + ' title="' + escAttr(str('remove_row', 'Remove row')) + '">'
         + '<span class="dashicons dashicons-trash" aria-hidden="true"></span>'
-        + '<span class="screen-reader-text">' + escHtml(str('remove_row', 'Remove row')) + '</span>'
+        + '<span>' + escHtml(str('remove_row', 'Remove row')) + '</span>'
       + '</button>'
       + '</div>';
   }
 
-  function renderSection(section) {
-    var rowsHtml           = section.rows.map(renderRow).join('');
-    var titleText          = resolvedTitle(section, state.defaultLang);
-    var titleEditorHtml    = renderSectionTitleEditor(section);
-    var subtitleEditorHtml = renderSectionSubtitleEditor(section);
-    var titlePillsHtml     = isSectionTitleCustomized(section) ? buildSectionTitlePills(section) : '';
+  function renderSectionTextCard(section, type, expanded) {
+    var isTitle = type === 'title';
+    var text = isTitle ? resolvedTitle(section, state.defaultLang) : resolvedSubtitle(section, state.defaultLang);
+    var isCustomized = isTitle ? isSectionTitleCustomized(section) : isSectionSubtitleSet(section);
+    var isEmptySubtitle = !isTitle && !isCustomized;
+    var editorId = 'mbcf-section-' + type + '-editor-' + section.id;
+    var editLabel = isTitle
+      ? str('edit_section_title', 'Edit section title')
+      : str('edit_section_subtitle', 'Edit section subtitle');
+    var subtitlePlaceholder = str('section_subtitle_ph', 'Subtitle (optional)');
+    var button = '<button type="button" class="mbcf-section-' + type + '-edit-btn button-link'
+      + (isEmptySubtitle ? ' mbcf-section-subtitle-add' : '') + '"'
+      + ' data-section="' + escAttr(section.id) + '"'
+      + ' aria-label="' + escAttr(editLabel) + '" aria-expanded="' + !!expanded + '"'
+      + ' aria-controls="' + escAttr(editorId) + '">'
+      + (isEmptySubtitle ? '<span class="mbcf-section-card__text mbcf-section-card__text--muted">'
+          + escHtml(subtitlePlaceholder) + '</span> ' : '')
+      + '<span class="dashicons dashicons-edit" aria-hidden="true"></span></button>';
+    var pills = isCustomized ? buildLanguagePills(section[type].by_lang || {}) : '';
 
-    var subtitleText      = resolvedSubtitle(section, state.defaultLang);
-    var subtitleIsSet     = isSectionSubtitleSet(section);
-    var subtitlePillsHtml = subtitleIsSet ? buildSectionSubtitlePills(section) : '';
-
-    var isLocked        = sectionHasLockedFields(section);
-    var titleEditorId   = 'mbcf-section-title-editor-' + section.id;
-    var subtitleEditorId = 'mbcf-section-subtitle-editor-' + section.id;
-
-    // Title card
-    var titleCardHtml = '<div class="mbcf-section-card mbcf-section-card--title">'
-      + '<div class="mbcf-section-card__meta">'
-        + '<span class="mbcf-section-card__text">' + escHtml(titleText) + '</span>'
-        + '<button type="button"'
-          + ' class="mbcf-section-title-edit-btn button-link"'
-          + ' data-section="' + escAttr(section.id) + '"'
-          + ' aria-label="' + escAttr(str('edit_section_title', 'Edit section title')) + '"'
-          + ' aria-expanded="false"'
-          + ' aria-controls="' + escAttr(titleEditorId) + '">'
-          + '<span class="dashicons dashicons-edit" aria-hidden="true"></span>'
-        + '</button>'
-      + '</div>'
-      + titlePillsHtml
+    return '<div class="mbcf-section-card mbcf-section-card--' + type
+      + (isEmptySubtitle ? ' mbcf-section-card--subtitle-empty' : '') + '">'
+      + (isEmptySubtitle ? button : '<div class="mbcf-section-card__meta">'
+        + '<span class="mbcf-section-card__text' + (!isTitle && !text ? ' mbcf-section-card__text--muted' : '') + '">'
+        + escHtml(text || (!isTitle ? subtitlePlaceholder : ''))
+        + '</span>' + button + '</div>')
+      + (pills ? '<div class="mbcf-section-' + type + '-langs">' + pills + '</div>' : '')
       + '</div>';
+  }
 
-    // Subtitle card
-    var subtitleCardHtml;
-    if (subtitleIsSet) {
-      subtitleCardHtml = '<div class="mbcf-section-card mbcf-section-card--subtitle">'
-        + '<div class="mbcf-section-card__meta">'
-          + '<span class="mbcf-section-card__text">' + escHtml(subtitleText) + '</span>'
-          + '<button type="button"'
-            + ' class="mbcf-section-subtitle-edit-btn button-link"'
-            + ' data-section="' + escAttr(section.id) + '"'
-            + ' aria-label="' + escAttr(str('edit_section_subtitle', 'Edit section subtitle')) + '"'
-            + ' aria-expanded="false"'
-            + ' aria-controls="' + escAttr(subtitleEditorId) + '">'
-            + '<span class="dashicons dashicons-edit" aria-hidden="true"></span>'
-          + '</button>'
-        + '</div>'
-        + subtitlePillsHtml
-        + '</div>';
-    } else {
-      subtitleCardHtml = '<div class="mbcf-section-card mbcf-section-card--subtitle mbcf-section-card--subtitle-empty">'
-        + '<button type="button"'
-          + ' class="mbcf-section-subtitle-edit-btn mbcf-section-subtitle-add button-link"'
-          + ' data-section="' + escAttr(section.id) + '"'
-          + ' aria-label="' + escAttr(str('edit_section_subtitle', 'Edit section subtitle')) + '"'
-          + ' aria-expanded="false"'
-          + ' aria-controls="' + escAttr(subtitleEditorId) + '">'
-          + '<span class="mbcf-section-card__text mbcf-section-card__text--muted">'
-            + escHtml(str('section_subtitle_ph', 'Subtitle (optional)'))
-          + '</span>'
-          + ' <span class="dashicons dashicons-edit" aria-hidden="true"></span>'
-        + '</button>'
-        + '</div>';
-    }
+  function refreshSectionTextCard($input, type) {
+    var section = getSectionById($input.data('section'));
+    if (!section) return;
+    var $card = $input.closest('.mbcf-section').find('.mbcf-section-card--' + type);
+    $card.replaceWith(renderSectionTextCard(section, type, true));
+    $input.closest('.mbcf-section-' + type + '-editor').find('.mbcf-section-' + type + '-tab').each(function () {
+      var locale = $(this).data('lang');
+      $(this).toggleClass('mbcf-lang-tab--translated', hasLocalizedText((section[type].by_lang || {})[locale]));
+    });
+  }
+
+  function separatorButtonLabel(hasSeparator) {
+    return hasSeparator ? str('remove_separator', 'Remove separator') : str('add_separator', 'Add separator');
+  }
+
+  function renderSection(section, index) {
+    var hasSeparator = section.separator_before === true;
+    var separator = index > 0
+      ? '<div class="mbcf-section-separator">'
+        + (hasSeparator ? '<hr />' : '')
+        + '<button type="button" class="button button-secondary mbcf-toggle-separator"'
+        + ' aria-pressed="' + hasSeparator + '" data-section="' + escAttr(section.id) + '">'
+        + escHtml(separatorButtonLabel(hasSeparator)) + '</button></div>'
+      : '';
+    var rowsHtml = section.rows.map(renderRow).join('');
+    var isLocked = sectionHasLockedFields(section);
 
     // Remove / protected action
     var removeHtml;
@@ -1471,29 +1382,22 @@
         + '</button>';
     }
 
-    // Build title editor HTML with stable ID
-    var titleEditorWithId = titleEditorHtml.replace(
-      'class="mbcf-section-title-editor"',
-      'class="mbcf-section-title-editor" id="' + escAttr(titleEditorId) + '"'
-    );
-    var subtitleEditorWithId = subtitleEditorHtml.replace(
-      'class="mbcf-section-subtitle-editor"',
-      'class="mbcf-section-subtitle-editor" id="' + escAttr(subtitleEditorId) + '"'
-    );
-
     return '<div class="mbcf-section postbox" data-section-id="' + escAttr(section.id) + '">'
+      + separator
       + '<div class="mbcf-section-header inside">'
         + '<span class="mbcf-section-handle dashicons dashicons-menu" title="' + escAttr(str('drag_reorder', 'Drag to reorder')) + '"></span>'
         + '<div class="mbcf-section-meta-cols">'
-          + '<div class="mbcf-section-meta-col">' + titleCardHtml + '</div>'
-          + '<div class="mbcf-section-meta-col">' + subtitleCardHtml + '</div>'
+          + '<div class="mbcf-section-meta-col">' + renderSectionTextCard(section, 'title') + '</div>'
+          + '<div class="mbcf-section-meta-col">' + renderSectionTextCard(section, 'subtitle') + '</div>'
         + '</div>'
         + '<div class="mbcf-section-actions">' + removeHtml + '</div>'
       + '</div>'
-      + titleEditorWithId
-      + subtitleEditorWithId
+      + renderSectionTitleEditor(section)
+      + renderSectionSubtitleEditor(section)
       + '<div class="mbcf-rows" data-section-id="' + escAttr(section.id) + '">' + rowsHtml + '</div>'
       + '<div class="mbcf-section-footer inside">'
+        + '<button type="button" class="mbcf-add-field button button-secondary" data-section="' + escAttr(section.id) + '">'
+          + escHtml(str('field_add', 'Add field')) + '</button>'
         + '<button type="button" class="mbcf-add-row button button-secondary" data-section="' + escAttr(section.id) + '" data-layout="1col">'
           + str('add_row_1col', '+ Row (1 column)') + '</button>'
         + '<button type="button" class="mbcf-add-row button button-secondary" data-section="' + escAttr(section.id) + '" data-layout="2col">'
@@ -1533,9 +1437,8 @@
         var tplTitle = templateDisplayTitle(key, tpl);
         var placed   = templateFieldsInForm(key);
         var available = templateAvailableFields(key);
-        var tplAllKeys = [];
-        tpl.rows.forEach(function (row) { row.forEach(function (k) { if (k) tplAllKeys.push(k); }); });
         var allPlaced = (available.length === 0);
+        var allUnavailable = allPlaced && placed.length === 0 && tpl.always_visible;
         var panelId   = 'mbcf-tpl-configurator-' + escAttr(key);
 
         html += '<div class="mbcf-tpl-card" data-tpl="' + escAttr(key) + '">';
@@ -1560,9 +1463,10 @@
         html += '</div>'; // .mbcf-tpl-card__actions
 
         if (allPlaced) {
-          html += '<div class="mbcf-tpl-card__notice">'
-            + escHtml(str('all_fields_in_template', 'All fields in this template are already in the form.'))
-            + '</div>';
+          var notice = allUnavailable
+            ? str('template_unavailable', 'No fields available for this account.')
+            : str('all_fields_in_template', 'All fields in this template are already in the form.');
+          html += '<div class="mbcf-tpl-card__notice">' + escHtml(notice) + '</div>';
         }
 
         html += '</div>'; // .mbcf-tpl-card__header
@@ -1572,9 +1476,9 @@
 
         tpl.rows.forEach(function (row) {
           row.forEach(function (fieldKey) {
-            if (!fieldKey) return;
-            if (!isFieldVisible(fieldKey) && placed.indexOf(fieldKey) === -1) return;
-            var fieldDef   = state.fields[fieldKey];
+            if (!fieldKey || !state.fields[fieldKey]) return;
+            var unavailable = !isFieldVisible(fieldKey);
+            if (unavailable && !tpl.always_visible) return;
             var label      = fieldDisplayLabel(fieldKey);
             var isInForm   = (placed.indexOf(fieldKey) !== -1);
             var fieldLocked = isLocked(fieldKey);
@@ -1586,11 +1490,13 @@
                   + ' id="' + escAttr(checkId) + '"'
                   + ' data-tpl="' + escAttr(key) + '"'
                   + ' data-field="' + escAttr(fieldKey) + '"'
-                  + (isInForm ? '' : ' checked')
+                  + (unavailable ? ' disabled' : (isInForm ? '' : ' checked'))
                   + ' />'
                 + ' ' + escHtml(label);
 
-            if (isInForm) {
+            if (unavailable) {
+              html += ' <span class="mbcf-tpl-field-status">' + escHtml(str('field_unavailable', 'Unavailable')) + '</span>';
+            } else if (isInForm) {
               var status = str('already_in_form', 'Already in form');
               if (fieldLocked) { status += ' — ' + str('field_required', 'Required'); }
               html += ' <span class="mbcf-tpl-field-status">' + escHtml(status) + '</span>';
@@ -1604,7 +1510,7 @@
 
         var ctaId = 'mbcf-tpl-confirm-' + escAttr(key);
         html += '<div class="mbcf-tpl-configurator__cta">'
-          + '<button type="button" class="mbcf-tpl-confirm-btn button button-secondary" id="' + escAttr(ctaId) + '" data-tpl="' + escAttr(key) + '">'
+          + '<button type="button" class="mbcf-tpl-confirm-btn button button-secondary" id="' + escAttr(ctaId) + '" data-tpl="' + escAttr(key) + '"' + (allPlaced ? ' disabled' : '') + '>'
             + escHtml(str('add_section', '+ Add section'))
           + '</button></div>';
 
@@ -1615,141 +1521,25 @@
       html += '</div>'; // .mbcf-tpl-group
     });
 
-    // ── Custom section card (always last) ─────────────────────────────────────
-    var inFormForCustom = fieldsInForm();
-    var coveredByTpl    = {};
-
-    html += '<div class="mbcf-tpl-card mbcf-tpl-card--custom">';
-    html += '<div class="mbcf-tpl-card__header">'
-      + '<span class="mbcf-tpl-card__title">'
-        + '<span class="mbcf-custom-btn__plus" aria-hidden="true">+</span> '
-        + escHtml(str('custom_section', 'Custom section'))
-      + '</span>'
-      + '</div>';
-    html += '<div class="mbcf-tpl-custom-title-row">'
-      + '<input type="text" class="mbcf-custom-section-title regular-text"'
-        + ' placeholder="' + escAttr(str('section_title_label', 'Title')) + '" />'
-      + '</div>';
-    html += '<div class="mbcf-tpl-custom-utils">'
-      + '<button type="button" class="mbcf-custom-select-available button-link">'
-        + escHtml(str('select_available_fields', 'Select available fields'))
-      + '</button>'
-      + ' <button type="button" class="mbcf-custom-clear-selection button-link">'
-        + escHtml(str('clear_selection', 'Clear selection'))
-      + '</button>'
-      + '</div>';
-    html += '<div class="mbcf-tpl-field-list">';
-
-    // 3-level: parent group → template subgroup → fields
-    PARENT_GROUP_ORDER.forEach(function (groupKey) {
-      var groupHtml = '';
-      Object.keys(state.sectionTemplates).forEach(function (tplKey) {
-        var tpl = state.sectionTemplates[tplKey];
-        if ((tpl.parent_group || 'general') !== groupKey) return;
-        var subgroupFields = [];
-        tpl.rows.forEach(function (row) {
-          row.forEach(function (fieldKey) {
-            if (!fieldKey) return;
-            coveredByTpl[fieldKey] = true;
-            if (!isFieldVisible(fieldKey) && inFormForCustom.indexOf(fieldKey) === -1) return;
-            subgroupFields.push(fieldKey);
-          });
-        });
-        if (!subgroupFields.length) return;
-
-        groupHtml += '<div class="mbcf-tpl-custom-subgroup">'
-          + '<div class="mbcf-tpl-custom-subgroup-label">' + escHtml(templateDisplayTitle(tplKey, tpl)) + '</div>';
-
-        subgroupFields.forEach(function (fieldKey) {
-          var fieldDef   = state.fields[fieldKey];
-          var label      = fieldDef ? (fieldDef.label || fieldKey) : fieldKey;
-          var isInForm   = (inFormForCustom.indexOf(fieldKey) !== -1);
-          var fieldLocked = isLocked(fieldKey);
-          var checkId    = 'mbcf-custom-chk-' + escAttr(fieldKey);
-
-          groupHtml += '<div class="mbcf-tpl-field-row">'
-            + '<label class="mbcf-tpl-field-label">'
-              + '<input type="checkbox" class="mbcf-tpl-field-check mbcf-custom-field-check"'
-                + ' id="' + escAttr(checkId) + '"'
-                + ' data-field="' + escAttr(fieldKey) + '"'
-                + (isInForm ? '' : ' checked')
-                + ' />'
-              + ' ' + escHtml(label);
-          if (isInForm) {
-            var status = str('already_in_form', 'Already in form');
-            if (fieldLocked) { status += ' — ' + str('field_required', 'Required'); }
-            groupHtml += ' <span class="mbcf-tpl-field-status">' + escHtml(status) + '</span>';
-          }
-          groupHtml += '</label></div>';
-        });
-
-        groupHtml += '</div>'; // .mbcf-tpl-custom-subgroup
-      });
-
-      if (!groupHtml) return;
-
-      html += '<div class="mbcf-tpl-custom-group">'
-        + '<div class="mbcf-tpl-custom-group-label">' + escHtml(str('group_' + groupKey, groupKey)) + '</div>'
-        + groupHtml
-        + '</div>';
-    });
-
-    // Engine specials (not covered by any template)
-    var engineSpecials = Object.keys(state.fields).filter(function (k) {
-      return !coveredByTpl[k] && isFieldVisible(k);
-    });
-    if (engineSpecials.length) {
-      html += '<div class="mbcf-tpl-custom-group">'
-        + '<div class="mbcf-tpl-custom-group-label">' + escHtml(str('group_engine', 'Engine fields')) + '</div>';
-      engineSpecials.forEach(function (fieldKey) {
-        var fieldDef   = state.fields[fieldKey];
-        var label      = fieldDef ? (fieldDef.label || fieldKey) : fieldKey;
-        var isInForm   = (inFormForCustom.indexOf(fieldKey) !== -1);
-        var fieldLocked = isLocked(fieldKey);
-        var checkId    = 'mbcf-custom-chk-' + escAttr(fieldKey);
-        html += '<div class="mbcf-tpl-field-row">'
-          + '<label class="mbcf-tpl-field-label">'
-            + '<input type="checkbox" class="mbcf-tpl-field-check mbcf-custom-field-check"'
-              + ' id="' + escAttr(checkId) + '"'
-              + ' data-field="' + escAttr(fieldKey) + '"'
-              + (isInForm ? '' : ' checked')
-              + ' />'
-            + ' ' + escHtml(label);
-        if (isInForm) {
-          var status = str('already_in_form', 'Already in form');
-          if (fieldLocked) { status += ' — ' + str('field_required', 'Required'); }
-          html += ' <span class="mbcf-tpl-field-status">' + escHtml(status) + '</span>';
-        }
-        html += '</label></div>';
-      });
-      html += '</div>';
-    }
-
-    html += '</div>'; // .mbcf-tpl-field-list
-    html += '<div class="mbcf-tpl-configurator__cta">'
-      + '<button type="button" class="mbcf-custom-confirm-btn button button-secondary" disabled>'
-        + escHtml(str('add_section', '+ Add section'))
-      + '</button>'
-      + '</div>';
-    html += '</div>'; // .mbcf-tpl-card--custom
-
     html += '</div>'; // .mbcf-sidebar-panel
     return html;
   }
 
   function render() {
+    var profile = document.querySelector('#' + BUILDER_ID + ' .mbcf-profile-toolbar');
+    if (profile) state.profileOpen = profile.open;
     var sectionsHtml = state.config.sections.map(renderSection).join('');
     var sectionTemplatesLabel = str('section_templates', 'Section templates');
 
-    var html = '<div class="mbcf-layout">'
-      + '<div class="mbcf-form-area">'
-        + '<div id="mbcf-sections">' + sectionsHtml + '</div>'
-      + '</div>'
-      + '<aside class="mbcf-builder-sidebar" aria-label="' + escAttr(sectionTemplatesLabel) + '">'
-        + renderProfileToolbar()
-        + renderSectionTemplatesPanel()
-      + '</aside>'
-    + '</div>';
+    var html = renderProfileToolbar()
+      + '<div class="mbcf-templates-toolbar"><button type="button" class="mbcf-toggle-templates button"'
+        + ' aria-controls="mbcf-templates-panel" aria-expanded="' + state.templatesOpen + '">'
+        + escHtml(str('add_section', '+ Add section')) + '</button></div>'
+      + '<div class="mbcf-layout">'
+        + '<div class="mbcf-form-area"><div id="mbcf-sections">' + sectionsHtml + '</div></div>'
+        + '<aside id="mbcf-templates-panel" tabindex="-1" class="mbcf-builder-sidebar' + (state.templatesOpen ? ' mbcf-builder-sidebar--open' : '') + '"'
+          + ' aria-label="' + escAttr(sectionTemplatesLabel) + '">' + renderSectionTemplatesPanel() + '</aside>'
+      + '</div>';
 
     $('#' + BUILDER_ID).html(html);
     syncInput();
@@ -1846,8 +1636,205 @@
 
   // ── Button and input events ─────────────────────────────────────────────────
 
+
+  function loadCustomFields() {
+    Object.keys(state.fields).forEach(function (key) {
+      if (state.fields[key].custom) delete state.fields[key];
+    });
+    Object.keys(state.config.custom_fields || {}).forEach(function (key) {
+      state.fields[key] = Object.assign({ custom: true }, state.config.custom_fields[key]);
+    });
+  }
+
+  function appendFields(section, keys) {
+    var fieldIndex = 0;
+    section.rows.forEach(function (row) {
+      row.fields.forEach(function (key, slot) {
+        if (key === null && fieldIndex < keys.length) row.fields[slot] = keys[fieldIndex++];
+      });
+    });
+    keys.slice(fieldIndex).forEach(function (key) {
+      section.rows.push({ id: uuid(), layout: '1col', fields: [key] });
+    });
+  }
+
+  function availableSectionFields(section) {
+    var placed = fieldsInForm();
+    var current = section.rows.flatMap(function (row) { return row.fields; });
+    return Object.keys(state.fields).filter(function (key) {
+      if (state.fields[key].custom || !isFieldVisible(key) || placed.indexOf(key) !== -1) return false;
+      return atomicGroupKeys(key).every(function (member) {
+        return isFieldVisible(member) && (placed.indexOf(member) === -1 || current.indexOf(member) !== -1);
+      });
+    });
+  }
+
+  function openFieldDialog(sectionId, existingKey) {
+    var section = getSectionById(sectionId);
+    var existing = existingKey && state.fields[existingKey];
+    if (!section && !existing) return;
+    var canCreateMeta = computeActiveEngines().indexOf('renting') !== -1;
+    var options = section ? availableSectionFields(section).map(function (key) {
+      return '<option value="' + escAttr(key) + '">' + escHtml(fieldDisplayLabel(key)) + '</option>';
+    }).join('') : '';
+    var dlg = document.createElement('dialog');
+    dlg.className = 'mbcf-field-dialog';
+    dlg.setAttribute('aria-labelledby', 'mbcf-field-dialog-title');
+    dlg.innerHTML = '<div class="mbcf-field-dialog__body">'
+      + '<h3 id="mbcf-field-dialog-title">' + escHtml(existing ? str('meta_edit', 'Edit custom field') : str('field_add', 'Add field')) + '</h3>'
+      + (existing ? '' : '<label>' + escHtml(str('field_source', 'Field source'))
+        + '<select class="mbcf-field-source"><option value="native">' + escHtml(str('native_field', 'MyBooking field'))
+        + '</option><option value="meta"' + (canCreateMeta ? '' : ' disabled') + '>' + escHtml(str('meta_field', 'Custom field')) + '</option></select></label>'
+        + '<label class="mbcf-native-fields">' + escHtml(str('native_field', 'MyBooking field'))
+        + '<select><option value="">' + escHtml(str('field_choose', 'Choose a field')) + '</option>' + options + '</select></label>')
+      + '<div class="mbcf-meta-fields">'
+        + '<p>' + escHtml(str('meta_renting', 'Custom fields are sent with Renting reservations.')) + '</p>'
+        + '<label>' + escHtml(str('meta_key', 'Field key'))
+          + '<input class="mbcf-meta-key" type="text" maxlength="48" placeholder="my_field"></label>'
+        + '<p class="description">' + escHtml(str('meta_key_help', 'Start with a letter. Use lowercase letters, numbers and underscores.')) + '</p>'
+        + '<label>' + escHtml(str('field_label', 'Label')) + '<input class="mbcf-meta-label" type="text"></label>'
+        + '<label>' + escHtml(str('meta_type', 'Field type'))
+          + '<select class="mbcf-meta-type"><option value="text">' + escHtml(str('meta_text', 'Text')) + '</option>'
+          + '<option value="select">' + escHtml(str('meta_select', 'Dropdown')) + '</option></select></label>'
+        + '<label class="mbcf-meta-options">' + escHtml(str('meta_options', 'Options, one per line (value | label)'))
+          + '<textarea rows="4" placeholder="0&#10;1&#10;2"></textarea></label>'
+        + '<label class="mbcf-meta-required"><input type="checkbox"> ' + escHtml(str('field_required_label', 'Required field')) + '</label>'
+      + '</div>'
+      + '<p class="mbcf-field-dialog__error" role="alert" hidden></p>'
+      + '<div class="mbcf-field-dialog__actions"><button type="button" class="mbcf-field-cancel button">'
+        + escHtml(str('field_cancel', 'Cancel')) + '</button>'
+        + '<button type="button" class="mbcf-field-confirm button button-primary">'
+        + escHtml(existing ? str('field_apply', 'Apply') : str('field_add', 'Add field')) + '</button></div>'
+      + '</div>';
+    document.getElementById(BUILDER_ID).appendChild(dlg);
+
+    var source = dlg.querySelector('.mbcf-field-source');
+    var nativeFields = dlg.querySelector('.mbcf-native-fields');
+    var meta = dlg.querySelector('.mbcf-meta-fields');
+    var keyInput = dlg.querySelector('.mbcf-meta-key');
+    var labelInput = dlg.querySelector('.mbcf-meta-label');
+    var typeInput = dlg.querySelector('.mbcf-meta-type');
+    var optionsRow = dlg.querySelector('.mbcf-meta-options');
+    var optionsInput = optionsRow.querySelector('textarea');
+    var requiredInput = dlg.querySelector('.mbcf-meta-required input');
+    var message = dlg.querySelector('[role="alert"]');
+    var confirm = dlg.querySelector('.mbcf-field-confirm');
+
+    if (existing) {
+      keyInput.value = existingKey.slice(5);
+      keyInput.readOnly = true;
+      labelInput.value = existing.label;
+      typeInput.value = existing.type;
+      optionsInput.value = (existing.options || []).map(function (option) {
+        return option.value === option.label ? option.value : option.value + ' | ' + option.label;
+      }).join('\n');
+      requiredInput.checked = !!(state.config.field_overrides[existingKey] || {}).required;
+    } else if (!options && canCreateMeta) {
+      source.options[0].disabled = true;
+      source.value = 'meta';
+    }
+
+    function updateVisibility() {
+      meta.hidden = !!source && source.value !== 'meta';
+      if (nativeFields) nativeFields.hidden = !meta.hidden;
+      optionsRow.hidden = typeInput.value !== 'select';
+      message.hidden = true;
+    }
+
+    if (source) source.addEventListener('change', updateVisibility);
+    typeInput.addEventListener('change', updateVisibility);
+    updateVisibility();
+    var opener = document.activeElement;
+    dlg.addEventListener('close', function () {
+      dlg.remove();
+      if (opener && opener.isConnected) opener.focus();
+    });
+    dlg.querySelector('.mbcf-field-cancel').addEventListener('click', function () { dlg.close(); });
+    // The builder's Settings form owns submit. Enter in a dialog input must not submit it.
+    dlg.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && event.target.tagName === 'INPUT' && event.target.type === 'text') {
+        event.preventDefault();
+        confirm.click();
+      }
+    });
+    confirm.addEventListener('click', function () {
+      var key;
+      if (meta.hidden) {
+        key = nativeFields.querySelector('select').value;
+        var available = availableSectionFields(section);
+        if (available.indexOf(key) === -1) {
+          message.textContent = str('field_choose', 'Choose a field');
+          message.hidden = false;
+          return;
+        }
+        appendFields(section, atomicGroupKeys(key).filter(function (member) { return available.indexOf(member) !== -1; }));
+      } else {
+        var slug = keyInput.value.trim();
+        key = 'meta_' + slug;
+        if (!/^[a-z][a-z0-9_]{0,47}$/.test(slug) || ['constructor', 'prototype'].indexOf(slug) !== -1
+          || (!existing && fieldsInForm().indexOf(key) !== -1) || !labelInput.value.trim()) {
+          message.textContent = str('meta_invalid', 'Enter a valid, unique key and a label.');
+          message.hidden = false;
+          return;
+        }
+        var definition = { type: typeInput.value, label: labelInput.value.trim() };
+        if (definition.type === 'select') {
+          var unique = new Set();
+          definition.options = optionsInput.value.split(/\r?\n/).map(function (line) {
+            var pieces = line.split('|');
+            return { value: pieces.shift().trim(), label: pieces.length ? pieces.join('|').trim() : line.trim() };
+          }).filter(function (option) { return option.value || option.label; });
+          if (!definition.options.length || definition.options.length > 100 || definition.options.some(function (option) {
+            if (!option.value || !option.label || unique.has(option.value)) return true;
+            unique.add(option.value);
+            return false;
+          })) {
+            message.textContent = str('meta_invalid_options', 'Enter 1 to 100 options with unique, nonempty values and labels.');
+            message.hidden = false;
+            return;
+          }
+        }
+        if (!state.config.custom_fields) state.config.custom_fields = {};
+        state.config.custom_fields[key] = definition;
+        if (section) {
+          delete state.config.field_overrides[key];
+          appendFields(section, [key]);
+        }
+        ensureOverride(key).required = requiredInput.checked;
+        loadCustomFields();
+      }
+      dlg.close();
+      render();
+      var placed = document.querySelector('.mbcf-slot[data-field="' + key + '"] .mbcf-field-settings-btn');
+      if (placed) placed.focus();
+    });
+    dlg.showModal();
+  }
+
   function initEvents() {
     var $b = $('#' + BUILDER_ID);
+
+    $b.on('click.mbcf', '.mbcf-toggle-templates', function () {
+      state.templatesOpen = !state.templatesOpen;
+      this.setAttribute('aria-expanded', state.templatesOpen);
+      var $panel = $b.find('#mbcf-templates-panel').toggleClass('mbcf-builder-sidebar--open', state.templatesOpen);
+      if (state.templatesOpen) $panel.trigger('focus');
+    });
+
+    $b.on('keydown.mbcf', '#mbcf-templates-panel', function (event) {
+      var $toggle = $b.find('.mbcf-toggle-templates:visible');
+      if (event.key === 'Escape' && state.templatesOpen && $toggle.length) {
+        $toggle.trigger('click').trigger('focus');
+      }
+    });
+
+    $b.on('click.mbcf', '.mbcf-add-field', function () {
+      openFieldDialog($(this).data('section'), '');
+    });
+
+    $b.on('click.mbcf', '.mbcf-edit-meta', function () {
+      openFieldDialog('', $(this).data('field'));
+    });
 
     $b.on('click.mbcf', '.mbcf-section-card__remove-btn', function () {
       var sectionId = $(this).data('section');
@@ -1951,22 +1938,43 @@
       $editor.find('.mbcf-section-subtitle-content[data-lang="' + lang + '"]').addClass('mbcf-lang-content--active');
     });
 
+    $b.on('click.mbcf', '.mbcf-toggle-separator', function () {
+      var $button = $(this);
+      var section = getSectionById($button.data('section'));
+      if (!section) return;
+
+      var hasSeparator = section.separator_before !== true;
+      if (hasSeparator) {
+        section.separator_before = true;
+        $button.before('<hr />');
+      } else {
+        delete section.separator_before;
+        $button.siblings('hr').remove();
+      }
+      $button.attr('aria-pressed', String(hasSeparator)).text(separatorButtonLabel(hasSeparator));
+      syncInput();
+    });
+
     // Section title inputs
     $b.on('input.mbcf', '.mbcf-section-title-by-lang', function () {
       setSectionTitleByLang($(this).data('section'), $(this).data('lang'), $(this).val());
+      refreshSectionTextCard($(this), 'title');
     });
 
     $b.on('input.mbcf', '.mbcf-section-title-fallback', function () {
       setSectionTitleFallback($(this).data('section'), $(this).val());
+      refreshSectionTextCard($(this), 'title');
     });
 
     // Section subtitle inputs
     $b.on('input.mbcf', '.mbcf-section-subtitle-fallback', function () {
       setSectionSubtitleFallback($(this).data('section'), $(this).val());
+      refreshSectionTextCard($(this), 'subtitle');
     });
 
     $b.on('input.mbcf', '.mbcf-section-subtitle-by-lang', function () {
       setSectionSubtitleByLang($(this).data('section'), $(this).data('lang'), $(this).val());
+      refreshSectionTextCard($(this), 'subtitle');
     });
 
     // Toggle field settings panel
@@ -2004,6 +2012,7 @@
       var val  = $(this).val();
       ensureByLang(key, lang).label = val;
       syncInput();
+      refreshFieldTranslationTags($(this), key);
     });
 
     $b.on('input.mbcf', '.mbcf-field-placeholder-override', function () {
@@ -2012,6 +2021,7 @@
       var val  = $(this).val();
       ensureByLang(key, lang).placeholder = val;
       syncInput();
+      refreshFieldTranslationTags($(this), key);
     });
 
     $b.on('change.mbcf', '.mbcf-field-required-override', function () {
@@ -2049,11 +2059,7 @@
       }
 
       // All available → insert immediately
-      var allKeys = [];
-      tpl.rows.forEach(function (row) {
-        row.forEach(function (k) { if (k) allKeys.push(k); });
-      });
-      insertSectionTemplate(key, allKeys);
+      insertSectionTemplate(key, available);
     });
 
     // Configure disclosure toggle
@@ -2078,7 +2084,7 @@
         $panel.show();
         $(this).attr('aria-expanded', 'true');
         // Focus first checkbox
-        $panel.find('.mbcf-tpl-field-check').first().focus();
+        $panel.find('.mbcf-tpl-field-check:enabled').first().focus();
       }
     });
 
@@ -2088,10 +2094,9 @@
     $b.on('change.mbcf', '.mbcf-tpl-field-check', function () {
       var $card = $(this).closest('.mbcf-tpl-card');
       syncAtomicCheckboxes($card, $(this).data('field'), $(this).prop('checked'));
-      if ($card.hasClass('mbcf-tpl-card--custom')) return;
       var key = $(this).data('tpl');
       var $panel = $b.find('.mbcf-tpl-configurator[data-tpl="' + key + '"]');
-      var anyChecked = $panel.find('.mbcf-tpl-field-check:checked').length > 0;
+      var anyChecked = $panel.find('.mbcf-tpl-field-check:enabled:checked').length > 0;
       $panel.find('.mbcf-tpl-confirm-btn').prop('disabled', !anyChecked);
     });
 
@@ -2100,7 +2105,7 @@
       var key = $(this).data('tpl');
       var $panel = $b.find('.mbcf-tpl-configurator[data-tpl="' + key + '"]');
       var selectedFields = [];
-      $panel.find('.mbcf-tpl-field-check:checked').each(function () {
+      $panel.find('.mbcf-tpl-field-check:enabled:checked').each(function () {
         selectedFields.push($(this).data('field'));
       });
       selectedFields = normalizeAtomicSelection(selectedFields, visibleTemplateFields(key));
@@ -2108,50 +2113,6 @@
       var ctaEl = this;
       confirmAndInsertSection(selectedFields, function () {
         insertSectionTemplate(key, selectedFields);
-      }, ctaEl);
-    });
-
-    // ── Custom section events ──────────────────────────────────────────────────
-
-    $b.on('input.mbcf', '.mbcf-custom-section-title', function () {
-      var titleVal = $(this).val().trim();
-      $(this).closest('.mbcf-tpl-card--custom').find('.mbcf-custom-confirm-btn')
-        .prop('disabled', titleVal === '');
-    });
-
-    $b.on('click.mbcf', '.mbcf-custom-select-available', function () {
-      var inForm = fieldsInForm();
-      var $card = $(this).closest('.mbcf-tpl-card--custom');
-      $card.find('.mbcf-custom-field-check').each(function () {
-        var fieldKey = $(this).data('field');
-        $(this).prop('checked', inForm.indexOf(fieldKey) === -1);
-      });
-      normalizeAtomicCheckboxState($card);
-    });
-
-    $b.on('click.mbcf', '.mbcf-custom-clear-selection', function () {
-      $(this).closest('.mbcf-tpl-card--custom').find('.mbcf-custom-field-check')
-        .prop('checked', false);
-    });
-
-    $b.on('click.mbcf', '.mbcf-custom-confirm-btn', function () {
-      var $card = $(this).closest('.mbcf-tpl-card--custom');
-      var titleVal = $card.find('.mbcf-custom-section-title').val().trim();
-      if (!titleVal) return;
-      var selectedFields = [];
-      $card.find('.mbcf-custom-field-check:checked').each(function () {
-        selectedFields.push($(this).data('field'));
-      });
-      var customAllowed = [];
-      $card.find('.mbcf-custom-field-check').each(function () {
-        customAllowed.push($(this).data('field'));
-      });
-      selectedFields = normalizeAtomicSelection(selectedFields, customAllowed);
-      var ctaEl = this;
-      confirmAndInsertSection(selectedFields, function () {
-        insertCustomSection(titleVal, selectedFields);
-        $card.find('.mbcf-custom-section-title').val('');
-        $card.find('.mbcf-custom-confirm-btn').prop('disabled', true);
       }, ctaEl);
     });
 
@@ -2204,7 +2165,7 @@
         success: function (resp) {
           if (seq !== _profileReqSeq) return; // stale: a newer request already owns state
           if (resp && resp.success && resp.data) {
-            applyProfileUpdate(null, resp.data.profile, resp.data.engine_required);
+            applyProfileUpdate(null, resp.data.profile, resp.data.engine_required, resp.data.available_fields);
           }
           render();
         },
@@ -2231,6 +2192,7 @@
     var rawSectionTemplates = $builder.data('section-templates');
     var rawProfile          = $builder.data('profile');
     var rawProfilePrefs     = $builder.data('profile-preferences');
+    var rawAvailableFields  = $builder.data('available-fields');
     var rawEngineRequired   = $builder.data('engine-required');
 
     if (!rawConfig || !rawFields) {
@@ -2265,15 +2227,20 @@
       state.profile = rawProfile
         ? (typeof rawProfile === 'string' ? JSON.parse(rawProfile) : rawProfile)
         : null;
-      state.profilePreferences = rawProfilePrefs
-        ? (typeof rawProfilePrefs === 'string' ? JSON.parse(rawProfilePrefs) : rawProfilePrefs)
+      state.availableFields = rawAvailableFields
+        ? (typeof rawAvailableFields === 'string' ? JSON.parse(rawAvailableFields) : rawAvailableFields)
+        : [];
+      var profilePreferences = typeof rawProfilePrefs === 'string' ? JSON.parse(rawProfilePrefs) : rawProfilePrefs;
+      state.profilePreferences = profilePreferences && typeof profilePreferences === 'object' && !Array.isArray(profilePreferences)
+        ? profilePreferences
         : { mode: 'auto' };
       state.engineRequired = rawEngineRequired
         ? (typeof rawEngineRequired === 'string' ? JSON.parse(rawEngineRequired) : rawEngineRequired)
         : [];
-      state.showAll = !!(state.profilePreferences && state.profilePreferences.show_all);
 
       state.config = normalizeConfigShape(state.config);
+      includeSavedLanguages(state.config);
+      loadCustomFields();
 
       initEvents();
       initDragEvents();

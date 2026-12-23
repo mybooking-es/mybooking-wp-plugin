@@ -107,7 +107,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'label'                 => _x( 'Confirm E-mail', 'renting_complete', 'mybooking-reservation-engine' ),
       'placeholder'           => _x( 'Confirm E-mail', 'renting_complete', 'mybooking-reservation-engine' ),
       'required'              => true,
-      'removable'             => false,
+      'removable'             => true,
       'maxlength'             => 50,
       'has_intl_tel'          => false,
       'special'               => '',
@@ -310,7 +310,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'group'                 => 'flight_arrival',
       'engine_targets'        => [ 'renting' ],
       'business_lines'        => [ 'common' ],
-      'runtime_name'          => '',
+      'runtime_name'          => 'flight_airport_origin',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
       'runtime_guard'         => '',
@@ -380,7 +380,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'group'                 => 'flight_departure',
       'engine_targets'        => [ 'renting' ],
       'business_lines'        => [ 'common' ],
-      'runtime_name'          => '',
+      'runtime_name'          => 'flight_airport_destination',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
       'runtime_guard'         => '',
@@ -431,7 +431,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'group'                 => 'flight_departure',
       'engine_targets'        => [ 'renting' ],
       'business_lines'        => [ 'common' ],
-      'runtime_name'          => '',
+      'runtime_name'          => 'flight_time_departure',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
       'runtime_guard'         => '',
@@ -453,7 +453,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_surname' => [
       'type'                  => 'text',
@@ -470,7 +470,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_document_id' => [
       'type'                  => 'text',
@@ -487,7 +487,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_date_of_birth' => [
       'type'                  => 'date',
@@ -505,7 +505,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_driving_license_number' => [
       'type'                  => 'text',
@@ -522,7 +522,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_driving_license_date' => [
       'type'                  => 'date',
@@ -540,7 +540,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_driving_license_country' => [
       'type'                  => 'select',
@@ -557,7 +557,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_countries',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_driving_license_expiration_date' => [
       'type'                  => 'date',
@@ -575,7 +575,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
 
     // ── Additional driver 1 ─────────────────────────────────────────────────
@@ -594,7 +594,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_surname' => [
       'type'                  => 'text',
@@ -611,7 +611,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_document_id' => [
       'type'                  => 'text',
@@ -628,7 +628,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_date_of_birth' => [
       'type'                  => 'date',
@@ -646,7 +646,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_driving_license_number' => [
       'type'                  => 'text',
@@ -663,7 +663,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_driving_license_date' => [
       'type'                  => 'date',
@@ -681,7 +681,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_driving_license_country' => [
       'type'                  => 'select',
@@ -698,7 +698,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_countries',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_driving_license_expiration_date' => [
       'type'                  => 'date',
@@ -716,7 +716,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
 
     // ── Additional driver 2 ─────────────────────────────────────────────────
@@ -735,7 +735,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_surname' => [
       'type'                  => 'text',
@@ -752,7 +752,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_document_id' => [
       'type'                  => 'text',
@@ -769,7 +769,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_date_of_birth' => [
       'type'                  => 'date',
@@ -787,7 +787,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_driving_license_number' => [
       'type'                  => 'text',
@@ -804,7 +804,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_driving_license_date' => [
       'type'                  => 'date',
@@ -822,7 +822,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_driving_license_country' => [
       'type'                  => 'select',
@@ -839,7 +839,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_countries',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_driving_license_expiration_date' => [
       'type'                  => 'date',
@@ -857,7 +857,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
 
     // ── Engine-managed special fields ───────────────────────────────────────
@@ -889,7 +889,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'special'               => 'external_driver',
       'group'                 => 'engine',
       'engine_targets'        => [ 'renting' ],
-      'business_lines'        => [ 'vehicle', 'boat' ],
+      'business_lines'        => [ 'common' ],
       'runtime_name'          => '',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
@@ -1102,7 +1102,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'special'               => '',
       'group'                 => 'accommodation_details',
       'engine_targets'        => [ 'renting' ],
-      'business_lines'        => [ 'accommodation' ],
+      'business_lines'        => [ 'common' ],
       'runtime_name'          => 'destination_accommodation',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
@@ -1125,7 +1125,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'driver_nacionality',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_nationalities',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_email' => [
       'type'                  => 'email',
@@ -1142,7 +1142,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'driver_email',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_phone' => [
       'type'                  => 'tel',
@@ -1159,7 +1159,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'driver_phone',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
 
     // ── Driver identity ─────────────────────────────────────────────────────
@@ -1178,7 +1178,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'driver_document_id_type_id',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_document_types',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_origin_country' => [
       'type'                  => 'select',
@@ -1195,7 +1195,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'driver_origin_country',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_countries',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_document_id_date' => [
       'type'                  => 'date',
@@ -1213,7 +1213,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'driver_document_id_date',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_document_id_expiration_date' => [
       'type'                  => 'date',
@@ -1231,7 +1231,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'driver_document_id_expiration_date',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
 
     // ── Driver license (vehicle-specific) ───────────────────────────────────
@@ -1250,7 +1250,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'driver_driving_license_type_id',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_license_types',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
 
     // ── Driver address ──────────────────────────────────────────────────────
@@ -1265,11 +1265,11 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'special'               => '',
       'group'                 => 'driver_address',
       'engine_targets'        => [ 'renting' ],
-      'business_lines'        => [ 'vehicle', 'boat', 'accommodation' ],
+      'business_lines'        => [ 'vehicle', 'boat' ],
       'runtime_name'          => 'driver_address[country]',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_countries',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
       'atomic_group'          => 'driver_address_geo',
     ],
     'driver_address_state' => [
@@ -1283,11 +1283,11 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'special'               => '',
       'group'                 => 'driver_address',
       'engine_targets'        => [ 'renting' ],
-      'business_lines'        => [ 'vehicle', 'boat', 'accommodation' ],
+      'business_lines'        => [ 'vehicle', 'boat' ],
       'runtime_name'          => 'driver_address[state]',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
       'atomic_group'          => 'driver_address_geo',
     ],
     'driver_address_city' => [
@@ -1301,11 +1301,11 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'special'               => '',
       'group'                 => 'driver_address',
       'engine_targets'        => [ 'renting' ],
-      'business_lines'        => [ 'vehicle', 'boat', 'accommodation' ],
+      'business_lines'        => [ 'vehicle', 'boat' ],
       'runtime_name'          => 'driver_address[city]',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
       'atomic_group'          => 'driver_address_geo',
     ],
     'driver_address_zip' => [
@@ -1319,11 +1319,11 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'special'               => '',
       'group'                 => 'driver_address',
       'engine_targets'        => [ 'renting' ],
-      'business_lines'        => [ 'vehicle', 'boat', 'accommodation' ],
+      'business_lines'        => [ 'vehicle', 'boat' ],
       'runtime_name'          => 'driver_address[zip]',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_address_street' => [
       'type'                  => 'text',
@@ -1336,11 +1336,11 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'special'               => '',
       'group'                 => 'driver_address',
       'engine_targets'        => [ 'renting' ],
-      'business_lines'        => [ 'vehicle', 'boat', 'accommodation' ],
+      'business_lines'        => [ 'vehicle', 'boat' ],
       'runtime_name'          => 'driver_address[street]',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_address_number' => [
       'type'                  => 'text',
@@ -1353,11 +1353,11 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'special'               => '',
       'group'                 => 'driver_address',
       'engine_targets'        => [ 'renting' ],
-      'business_lines'        => [ 'vehicle', 'boat', 'accommodation' ],
+      'business_lines'        => [ 'vehicle', 'boat' ],
       'runtime_name'          => 'driver_address[number]',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
     'driver_address_complement' => [
       'type'                  => 'text',
@@ -1370,11 +1370,11 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'special'               => '',
       'group'                 => 'driver_address',
       'engine_targets'        => [ 'renting' ],
-      'business_lines'        => [ 'vehicle', 'boat', 'accommodation' ],
+      'business_lines'        => [ 'vehicle', 'boat' ],
       'runtime_name'          => 'driver_address[complement]',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
 
     // ── Skipper / boat navigation license ───────────────────────────────────
@@ -1393,7 +1393,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'driver_driving_license_type',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'rentingFormFillDataDriverDetail',
     ],
 
     // ── Additional driver 1 (extended) ──────────────────────────────────────
@@ -1412,7 +1412,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_1_nacionality',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_nationalities',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_document_id_type_id' => [
       'type'                  => 'select',
@@ -1429,7 +1429,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_1_document_id_type_id',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_document_types',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_origin_country' => [
       'type'                  => 'select',
@@ -1446,7 +1446,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_1_origin_country',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_countries',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_document_id_date' => [
       'type'                  => 'date',
@@ -1464,7 +1464,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_1_document_id_date',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_document_id_expiration_date' => [
       'type'                  => 'date',
@@ -1482,7 +1482,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_1_document_id_expiration_date',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
     'additional_driver_1_driving_license_type_id' => [
       'type'                  => 'select',
@@ -1499,7 +1499,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_1_driving_license_type_id',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_license_types',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_1',
     ],
 
     // ── Additional driver 2 (extended) ──────────────────────────────────────
@@ -1518,7 +1518,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_2_nacionality',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_nationalities',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_document_id_type_id' => [
       'type'                  => 'select',
@@ -1535,7 +1535,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_2_document_id_type_id',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_document_types',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_origin_country' => [
       'type'                  => 'select',
@@ -1552,7 +1552,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_2_origin_country',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_countries',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_document_id_date' => [
       'type'                  => 'date',
@@ -1570,7 +1570,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_2_document_id_date',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_document_id_expiration_date' => [
       'type'                  => 'date',
@@ -1588,7 +1588,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_2_document_id_expiration_date',
       'runtime_name_by_engine'=> [],
       'option_source'         => '',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
     'additional_driver_2_driving_license_type_id' => [
       'type'                  => 'select',
@@ -1605,7 +1605,7 @@ if ( ! function_exists( 'mybooking_checkout_form_fields' ) ) {
       'runtime_name'          => 'additional_driver_2_driving_license_type_id',
       'runtime_name_by_engine'=> [],
       'option_source'         => 'engine_license_types',
-      'runtime_guard'         => '',
+      'runtime_guard'         => 'renting_form_fill_data_additional_driver_2',
     ],
 
     // ── Activity customer vehicle ────────────────────────────────────────────

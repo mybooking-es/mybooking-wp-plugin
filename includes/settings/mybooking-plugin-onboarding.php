@@ -330,6 +330,17 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 		 * List of pages
 		 */
 		public function mybooking_plugin_onboarding_pages_page() {
+			self::render_pages();
+			self::render_list_feedback();
+		}
+
+		public static function render_pages_and_components() {
+			self::render_pages();
+			self::render_components();
+			self::render_list_feedback();
+		}
+
+		private static function render_pages() {
 			
 			// Get current active modules (take into account retro compatibility)
 			$settings = (array) get_option("mybooking_plugin_settings_configuration");
@@ -350,47 +361,44 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 			// Get settings
 			if ($module_rental) {
 				$rental_settings = (array) get_option("mybooking_plugin_settings_renting");
-				$rental_obj = $this->build_pages_page_list($rental_settings);
+				$rental_obj = self::build_pages_page_list($rental_settings);
 			}
 
 			// Get activities settings
 			if ($module_activities) {
 				$activities_settings = (array) get_option("mybooking_plugin_settings_activities");
-				$activities_obj = $this->build_pages_page_list($activities_settings);
+				$activities_obj = self::build_pages_page_list($activities_settings);
 			}
 
 			// Get transfer settings
 			if ($module_transfer) {
 				$transfer_settings = (array) get_option("mybooking_plugin_settings_transfer");
-				$transfer_obj = $this->build_pages_page_list($transfer_settings);
+				$transfer_obj = self::build_pages_page_list($transfer_settings);
 			}
 
-			require_once('views/mybooking-plugin-onboarding-pages.php');
+			require __DIR__ . '/views/mybooking-plugin-onboarding-pages.php';
 		}
 		
 		/**
 		 * Components page
 		 */
 		public function mybooking_plugin_onboarding_components_page() {
+			self::render_components();
+			self::render_list_feedback();
+		}
 
-			// Get onboarding settings
-			$onboarding_settings = (array) get_option('mybooking_plugin_onboarding_business_info');
+		private static function render_components() {
 
-			if ( $onboarding_settings ) {
-				// Set type of module 
-				$module_rental = $module_activities = $module_transfer = false;
-				if (array_key_exists('module_rental', $onboarding_settings)) {
-					$module_rental = $onboarding_settings["module_rental"];
-				}
-				if (array_key_exists('module_activities', $onboarding_settings)) {
-					$module_activities = $onboarding_settings["module_activities"];
-				}
-				if (array_key_exists('module_transfer', $onboarding_settings)) {
-					$module_transfer = $onboarding_settings["module_transfer"];
-				}
-			}
+			$onboarding_settings = (array) get_option( 'mybooking_plugin_onboarding_business_info' );
+			$module_activities = ! empty( $onboarding_settings['module_activities'] );
+			require __DIR__ . '/views/mybooking-plugin-onboarding-components.php';
+		}
 
-		  require_once('views/mybooking-plugin-onboarding-components.php');
+		private static function render_list_feedback() {
+			?>
+			<div id="mb-onboarding-snackbar" class="mb-onboarding-snackbar"></div>
+			<?php
+			require __DIR__ . '/views/mybooking-plugin-onboarding-gallery.php';
 		}
 
 		// ---- Internal methods
@@ -539,7 +547,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 		/**
 		 * Build the page list on recover
 		 */
-		private function build_pages_page_list ($settings) {
+		private static function build_pages_page_list ($settings) {
 			$pages_ids = array();
 			$home_page_id = 0;
 

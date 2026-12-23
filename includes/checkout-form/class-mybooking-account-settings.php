@@ -17,18 +17,19 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  *   1. wizard-info API         (fresh; normalizes module flags + booking_item_family)
  *   2. onboarding_business_info (cached WP option from plugin onboarding)
  *   3. plugin module selectors  (mybooking_plugin_settings_configuration)
- *   4. safe show-all fallback   (all engines + generic; never hides fields on error)
+ *   4. fallback                 (supported checkout engines, generic Renting)
  *
  * Profile preferences (manual override) stored in separate WP option — never in form config.
  */
 class MyBookingAccountSettings {
 
   const TRANSIENT_KEY      = 'mybooking_account_features';
-  const TRANSIENT_PROFILE  = 'mybooking_account_profile';
+  const TRANSIENT_PROFILE  = 'mybooking_checkout_auto_profile';
   const TRANSIENT_SETTINGS = 'mybooking_account_settings_data';
   const TRANSIENT_REQUIRED = 'mybooking_account_required_fields';
   const CACHE_TTL          = HOUR_IN_SECONDS;
   const PROFILE_OPTION     = 'mybooking_checkout_form_profile_preferences';
+  const CHECKOUT_ENGINES   = [ 'renting', 'activities' ];
 
   // ── Public API ────────────────────────────────────────────────────────────
 
@@ -66,23 +67,13 @@ class MyBookingAccountSettings {
    * }
    */
   public static function get_account_profile() {
-    $cached = get_transient( self::TRANSIENT_PROFILE );
-    if ( $cached !== false ) {
-      return $cached;
-    }
-
-    $prefs = self::get_profile_preferences();
-
-    if ( ! empty( $prefs['mode'] ) && $prefs['mode'] === 'manual' ) {
-      // Always resolve auto profile first so features/account_required_fields are preserved.
-      $auto_profile = self::resolve_api_profile();
-      $profile = self::build_manual_profile( $prefs, $auto_profile );
-    } else {
+    $profile = get_transient( self::TRANSIENT_PROFILE );
+    if ( $profile === false ) {
       $profile = self::resolve_api_profile();
+      set_transient( self::TRANSIENT_PROFILE, $profile, self::CACHE_TTL );
     }
-
-    set_transient( self::TRANSIENT_PROFILE, $profile, self::CACHE_TTL );
-    return $profile;
+    $prefs = self::get_profile_preferences();
+    return ( $prefs['mode'] ?? '' ) === 'manual' ? self::build_manual_profile( $prefs, $profile ) : $profile;
   }
 
   /**
@@ -92,7 +83,18 @@ class MyBookingAccountSettings {
    */
   public static function get_profile_preferences() {
     $prefs = get_option( self::PROFILE_OPTION, [] );
-    return is_array( $prefs ) ? $prefs : [];
+    if ( ! is_array( $prefs ) ) {
+      return [];
+    }
+    if ( ( $prefs['mode'] ?? '' ) === 'manual' ) {
+      $prefs['engines'] = self::get_manual_engines( $prefs['engines'] ?? [] );
+    }
+    return $prefs;
+  }
+
+  public static function get_manual_engines( $engines ) {
+    $supported = array_values( array_intersect( self::CHECKOUT_ENGINES, array_filter( (array) $engines, 'is_string' ) ) );
+    return $supported ?: self::CHECKOUT_ENGINES;
   }
 
   /**
@@ -125,9 +127,6 @@ class MyBookingAccountSettings {
     }
     if ( in_array( 'activities', $engines, true ) ) {
       $forced = array_merge( $forced, self::activities_engine_required( $features ) );
-    }
-    if ( in_array( 'transfers', $engines, true ) ) {
-      $forced = array_merge( $forced, self::transfers_engine_required( $features ) );
     }
 
     return array_values( array_unique( $forced ) );
@@ -199,10 +198,10 @@ class MyBookingAccountSettings {
       return self::build_plugin_settings_profile( $config );
     }
 
-    // Level 4: safe show-all fallback — never hide all fields on error
+    // Level 4: account modules could not be determined.
     return [
       'source'                  => 'fallback',
-      'engines'                 => [ 'renting', 'activities', 'transfers' ],
+      'engines'                 => self::CHECKOUT_ENGINES,
       'renting_family_raw'      => '',
       'renting_business_line'   => 'generic',
       'features'                => [],
@@ -211,19 +210,13 @@ class MyBookingAccountSettings {
   }
 
   private static function build_api_profile( $wizard, $settings, $req_fields ) {
-    $engines = [];
-    if ( ! empty( $wizard['module_rental'] ) )     { $engines[] = 'renting';    }
-    if ( ! empty( $wizard['module_activities'] ) ) { $engines[] = 'activities'; }
-    if ( ! empty( $wizard['module_transfer'] ) )   { $engines[] = 'transfers';  }
-    if ( empty( $engines ) )                       { $engines   = [ 'renting' ]; }
-
     $family_raw    = isset( $wizard['booking_item_family'] ) ? (string) $wizard['booking_item_family'] : '';
     $business_line = self::map_renting_family( $family_raw );
     $features      = is_array( $settings ) ? $settings : [];
 
     return [
       'source'                  => 'api',
-      'engines'                 => $engines,
+      'engines'                 => self::get_onboarding_engines( $wizard ),
       'renting_family_raw'      => $family_raw,
       'renting_business_line'   => $business_line,
       'features'                => $features,
@@ -232,31 +225,39 @@ class MyBookingAccountSettings {
   }
 
   private static function build_onboarding_profile( $onboarding ) {
-    $engines = [];
-    if ( ! empty( $onboarding['module_rental'] ) )     { $engines[] = 'renting';    }
-    if ( ! empty( $onboarding['module_activities'] ) ) { $engines[] = 'activities'; }
-    if ( ! empty( $onboarding['module_transfer'] ) )   { $engines[] = 'transfers';  }
-    if ( empty( $engines ) )                           { $engines   = [ 'renting' ]; }
-
     $family_raw = isset( $onboarding['booking_item_family'] ) ? (string) $onboarding['booking_item_family'] : '';
 
     return [
       'source'                  => 'onboarding_cache',
-      'engines'                 => $engines,
+      'engines'                 => self::get_onboarding_engines( $onboarding ),
       'renting_family_raw'      => $family_raw,
       'renting_business_line'   => self::map_renting_family( $family_raw ),
-      'features'                => [],
+      'features'                => self::fetch_settings_api(),
       'account_required_fields' => [],
     ];
   }
 
+  private static function get_onboarding_engines( $data ) {
+    $engines = [];
+    if ( ! empty( $data['module_rental'] ) )     { $engines[] = 'renting'; }
+    if ( ! empty( $data['module_activities'] ) ) { $engines[] = 'activities'; }
+    return $engines ?: ( empty( $data['module_transfer'] ) ? [ 'renting' ] : [] );
+  }
+
   private static function build_plugin_settings_profile( $config ) {
     $engines = [];
-    if ( ! empty( $config['mybooking_plugin_settings_configuration_module_rent'] ) )       { $engines[] = 'renting';    }
-    if ( ! empty( $config['mybooking_plugin_settings_configuration_module_activities'] ) ) { $engines[] = 'activities'; }
-    if ( ! empty( $config['mybooking_plugin_settings_configuration_module_transfer'] ) )   { $engines[] = 'transfers';  }
-    if ( empty( $engines ) ) {
-      $engines = [ 'renting', 'activities', 'transfers' ];
+    $selectors = [
+      'renting' => $config['mybooking_plugin_settings_renting_selector'] ?? $config['mybooking_plugin_settings_configuration_module_rent'] ?? null,
+      'activities' => $config['mybooking_plugin_settings_activities_selector'] ?? $config['mybooking_plugin_settings_configuration_module_activities'] ?? null,
+      'transfer' => $config['mybooking_plugin_settings_transfer_selector'] ?? $config['mybooking_plugin_settings_configuration_module_transfer'] ?? null,
+    ];
+    foreach ( self::CHECKOUT_ENGINES as $engine ) {
+      if ( trim( (string) $selectors[$engine] ) === '1' ) {
+        $engines[] = $engine;
+      }
+    }
+    if ( $selectors['renting'] === null && $selectors['activities'] === null && $selectors['transfer'] === null ) {
+      $engines = self::CHECKOUT_ENGINES;
     }
 
     return [
@@ -264,24 +265,13 @@ class MyBookingAccountSettings {
       'engines'                 => $engines,
       'renting_family_raw'      => '',
       'renting_business_line'   => 'generic',
-      'features'                => [],
+      'features'                => self::fetch_settings_api(),
       'account_required_fields' => [],
     ];
   }
 
   private static function build_manual_profile( $prefs, $auto_profile = [] ) {
-    $valid   = [ 'renting', 'activities', 'transfers' ];
-    $engines = [];
-    if ( ! empty( $prefs['engines'] ) && is_array( $prefs['engines'] ) ) {
-      foreach ( $prefs['engines'] as $e ) {
-        if ( in_array( $e, $valid, true ) ) {
-          $engines[] = $e;
-        }
-      }
-    }
-    if ( empty( $engines ) ) {
-      $engines = [ 'renting', 'activities', 'transfers' ];
-    }
+    $engines = $prefs['engines'];
 
     // Canonical key renting_business_line is already mapped — use directly.
     // Legacy key renting_family is a raw API value — must pass through map_renting_family().
@@ -354,29 +344,6 @@ class MyBookingAccountSettings {
       $fields[] = 'customer_stock_brand';
       $fields[] = 'customer_stock_model';
       $fields[] = 'customer_stock_plate';
-    }
-    return $fields;
-  }
-
-  private static function transfers_engine_required( $features ) {
-    $fields = [
-      'customer_name', 'customer_surname', 'customer_email',
-      'confirm_customer_email', 'customer_phone',
-      'detailed_origin_address',            'detailed_origin_flight_number',
-      'detailed_origin_flight_estimated_time',
-      'detailed_destination_address',       'detailed_destination_flight_number',
-      'detailed_destination_flight_estimated_time',
-      'detailed_return_origin_address',     'detailed_return_origin_flight_number',
-      'detailed_return_origin_flight_estimated_time',
-      'detailed_return_destination_address', 'detailed_return_destination_flight_number',
-      'detailed_return_destination_flight_estimated_time',
-    ];
-    if ( ! empty( $features['transfer_form_fill_billing_address'] ) ) {
-      $fields[] = 'street';
-      $fields[] = 'city';
-      $fields[] = 'state';
-      $fields[] = 'country';
-      $fields[] = 'zip';
     }
     return $fields;
   }
