@@ -24,9 +24,11 @@
 				<!-- RENT SELECTOR -->
 				<?php if ( array_key_exists('wc_rent_selector', $onboarding_settings) && $onboarding_settings['wc_rent_selector'] ): ?>
 					<li class="mb-onboarding-component-item">
+						<?php if ( ! $compact ) : ?>
 						<img class="mb-onboarding-component-item-image mb-onboarding-gallery-btn" data-type="selector" 
 								src="<?php echo esc_url( MYBOOKING_RESERVATION_ENGINE_PLUGIN_URL . 'admin-assets/images/selector/horizontal-selector.png' ); ?>" 
 								title="<?php echo esc_attr_x( 'Click to zoom', 'onboarding_context', 'mybooking-reservation-engine' ) ?>">
+						<?php endif; ?>
 						<div class="mb-onboarding-component-item-body">
 							<div class="mb-onboarding-component-item-pill">
 								<?php echo esc_html_x( 'Renting', 'onboarding_context', 'mybooking-reservation-engine' ) ?>
@@ -39,11 +41,18 @@
 									<?php echo esc_html_x( 'Copy the code below and paste on your home page to start the reservation process.', 'onboarding_context', 'mybooking-reservation-engine' ) ?>
 								</p>
 								<p>
-									<strong><?php echo esc_html_x( 'Insert this shortcode on your home page:', 'onboarding_context', 'mybooking-reservation-engine' ) ?></strong>
+									<?php if ( ! $compact ) : ?>
+										<strong><?php echo esc_html_x( 'Insert this shortcode on your home page:', 'onboarding_context', 'mybooking-reservation-engine' ) ?></strong>
+									<?php endif; ?>
 									<code class="mb-onboarding-shortcode">[mybooking_rent_engine_selector]</code>
 								</p>
 							</div>
 							<div class="mb-onboarding-setup-item-buttons">
+								<?php if ( $compact ) : ?>
+									<button type="button" class="button button-secondary mb-onboarding-gallery-btn" data-type="selector">
+										<?php echo esc_html_x( 'Show gallery', 'onboarding_context', 'mybooking-reservation-engine' ); ?>
+									</button>
+								<?php endif; ?>
 								<button data-href="[mybooking_rent_engine_selector]" title="<?php echo esc_attr_x( 'Copy shortcode', 'onboarding_context', 'mybooking-reservation-engine' ) ?>" class="button button-primary mb-onboarding-btn-primary mybooking-onboarding-get-shortcode">
 									<?php echo esc_attr_x( 'Copy shortcode', 'onboarding_context', 'mybooking-reservation-engine' ) ?>
 								</button>

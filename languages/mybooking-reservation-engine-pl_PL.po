@@ -687,11 +687,6 @@ msgctxt "plugin_settings"
 msgid "Settings"
 msgstr "Ustawienia"
 
-#: includes/settings/mybooking-plugin-settings.php:77
-msgctxt "settings_context"
-msgid "Mybooking Settings"
-msgstr "Ustawienia Mybooking"
-
 #: includes/settings/mybooking-plugin-settings.php:80
 msgctxt "settings_context"
 msgid ""
@@ -5363,18 +5358,6 @@ msgid "+ Add section"
 msgstr "+ Dodaj sekcję"
 
 msgctxt "checkout_form_builder"
-msgid "+ Row (1 column)"
-msgstr "+ Wiersz (1 kolumna)"
-
-msgctxt "checkout_form_builder"
-msgid "+ Row (2 columns)"
-msgstr "+ Wiersz (2 kolumny)"
-
-msgctxt "checkout_form_builder"
-msgid "Section title"
-msgstr "Tytuł sekcji"
-
-msgctxt "checkout_form_builder"
 msgid "Subtitle (optional)"
 msgstr "Podtytuł (opcjonalny)"
 
@@ -5403,20 +5386,12 @@ msgid "Error: builder data not found."
 msgstr "Błąd: nie znaleziono danych konstruktora."
 
 msgctxt "checkout_form_builder"
-msgid "This section contains required fields and cannot be removed."
-msgstr "Ta sekcja zawiera wymagane pola i nie można jej usunąć."
-
-msgctxt "checkout_form_builder"
 msgid "This row contains required fields and cannot be removed."
 msgstr "Ten wiersz zawiera wymagane pola i nie można go usunąć."
 
 msgctxt "checkout_form_builder"
 msgid "This field is required and cannot be removed."
 msgstr "To pole jest wymagane i nie można go usunąć."
-
-msgctxt "checkout_form_builder"
-msgid "Cannot replace a required field."
-msgstr "Nie można zastąpić wymaganego pola."
 
 msgctxt "checkout_form_builder"
 msgid "Label"
@@ -5441,10 +5416,6 @@ msgstr "&#10003; Gotowe"
 msgctxt "checkout_form_builder"
 msgid "PH"
 msgstr "SZ"
-
-msgctxt "checkout_form_builder"
-msgid "Req."
-msgstr "Wymag."
 
 msgctxt "renting_complete"
 msgid "City"
@@ -5764,7 +5735,7 @@ msgstr "Konfiguruj"
 
 msgctxt "checkout_form_builder"
 msgid "Already in form"
-msgstr "Już w formularzu"
+msgstr "W użyciu"
 
 msgctxt "checkout_form_builder"
 msgid "Move selected fields"
@@ -5777,10 +5748,6 @@ msgstr "Niektóre wybrane pola są już w formularzu. Zostaną przeniesione do n
 msgctxt "checkout_form_builder"
 msgid "Section added."
 msgstr "Sekcja dodana."
-
-msgctxt "checkout_form_builder"
-msgid "All fields in this template are already in the form."
-msgstr "Wszystkie pola tego szablonu są już w formularzu."
 
 msgctxt "checkout_form_builder"
 msgid "Custom section"
@@ -5834,10 +5801,6 @@ msgstr "Klasyfikacja klienta"
 msgctxt "checkout_form_builder"
 msgid "Customer identity"
 msgstr "Tożsamość klienta"
-
-msgctxt "checkout_form_builder"
-msgid "Detected engines"
-msgstr "Wykryte silniki"
 
 msgctxt "checkout_form_builder"
 msgid "Driver / renter"
@@ -6098,10 +6061,20 @@ msgctxt "checkout_form_builder"
 msgid "Apply"
 msgstr "Zastosuj"
 
-#: includes/enqueue/class-mybooking-enqueue.php:182
+#: includes/enqueue/class-mybooking-enqueue.php:193
 msgctxt "checkout_form_builder"
-msgid "Enter a valid, unique key and a label."
-msgstr "Wprowadź prawidłowy, unikatowy klucz i etykietę."
+msgid "Enter a valid field key."
+msgstr "Wpisz prawidłowy klucz pola."
+
+#: includes/enqueue/class-mybooking-enqueue.php:194
+msgctxt "checkout_form_builder"
+msgid "This field key is already in use."
+msgstr "Ten klucz pola jest już używany."
+
+#: includes/enqueue/class-mybooking-enqueue.php:195
+msgctxt "checkout_form_builder"
+msgid "Enter a label."
+msgstr "Wpisz etykietę."
 
 #: includes/enqueue/class-mybooking-enqueue.php:183
 msgctxt "checkout_form_builder"
@@ -6123,11 +6096,6 @@ msgctxt "checkout_form_builder"
 msgid "Unavailable"
 msgstr "Niedostępne"
 
-#: includes/enqueue/class-mybooking-enqueue.php:187
-msgctxt "checkout_form_builder"
-msgid "No fields available for this account."
-msgstr "Brak pól dostępnych dla tego konta."
-
 #: includes/checkout-form/mybooking-checkout-form-section-title-presets.php:31
 msgctxt "checkout_form_builder"
 msgid "Rental options"
@@ -6144,3 +6112,55 @@ msgstr "Dodaj separator"
 msgctxt "checkout_form_builder"
 msgid "Remove separator"
 msgstr "Usuń separator"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add row"
+msgstr "Dodaj wiersz"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d column"
+msgstr "%d kolumna"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d columns"
+msgstr "%d kolumny"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "New"
+msgstr "Nowa"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add"
+msgstr "Dodaj"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Development only"
+msgstr "Tylko do testów"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Engines"
+msgstr "Moduły"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Custom form"
+msgstr "Formularz niestandardowy"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Unsaved changes"
+msgstr "Niezapisane zmiany"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Lock: fixed field. Select a field in use to move it."
+msgstr "Kłódka: pole stałe. Zaznacz używane pole, aby je przenieść."

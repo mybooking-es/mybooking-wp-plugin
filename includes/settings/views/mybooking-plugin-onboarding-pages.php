@@ -21,6 +21,9 @@
 							
 							<li class="mb-onboarding-setup-item">
 								<div class="mb-onboarding-setup-item-name">
+									<?php if ( $compact ) : ?>
+										<span class="dashicons dashicons-admin-page mb-onboarding-page-icon" aria-hidden="true"></span>
+									<?php endif; ?>
 									<strong><?php echo esc_html( get_the_title( $id ) ); ?></strong>
 									<?php if ( $rental_obj['home_page_id'] === $id ) { ?>
 										<p class="mb-onboarding-setup-item-hint"><?php echo esc_html_x( '(Reservation process starts here)', 'onboarding_context', 'mybooking-reservation-engine' ) ?></p>

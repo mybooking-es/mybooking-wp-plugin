@@ -64,10 +64,8 @@ if ( ! function_exists( 'mybooking_checkout_form_section_templates' ) ) {
         'title_preset' => 'customer_address',
         'parent_group' => 'general',
         'rows'         => [
-          [ 'street',  'number' ],
-          [ 'complement'        ],
-          [ 'country', 'state'  ],
-          [ 'city',    'zip'    ],
+          [ 'street', 'number', 'complement' ],
+          [ 'country', 'state', 'city', 'zip' ],
         ],
       ],
 

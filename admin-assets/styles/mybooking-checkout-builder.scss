@@ -11,8 +11,11 @@ $surface-hover: #f1f5f9;
 $ink: #0f172a;
 $muted: #475569;
 $text-tertiary: #5f6b7a;
-$line: #e5e7eb;
+$line: #c3ccd7;
 $control-line: #cbd5e1;
+$input-border: #94a3b8;
+$checkbox-border: #64748b;
+$new-section-border: #85d155;
 $focus: $brand;
 $success-text: #14532d;
 $success-bg: #eef8f1;
@@ -28,6 +31,12 @@ $info-text: #1e40af;
 $info-bg: #eef4fd;
 $info-line: #c6dbf7;
 $radius-control: 7px;
+$radius-checkbox: 3px;
+$settings-max-width: 600px;
+$settings-gallery-max-width: 960px;
+$button-height: 32px;
+$button-font: 12px;
+$description-gap: 4px;
 $radius-panel: 14px;
 $control-height: 34px;
 $touch-height: 44px;
@@ -88,14 +97,14 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 	}
 
 	.button {
-		min-height: $control-height;
-		padding: 6px 13px;
-		border: 1px solid $control-line;
+		min-height: $button-height;
+		padding: 6px 14px;
+		border: 1px solid $line;
 		border-radius: $radius-control;
 		background: $surface;
-		color: $muted;
+		color: $ink;
 		font-family: inherit;
-		font-size: 12px;
+		font-size: $button-font;
 		font-weight: 600;
 		line-height: 1.5;
 		box-shadow: none;
@@ -159,6 +168,8 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 
 	&__header {
 		padding: 24px clamp(18px, 3vw, 32px);
+		min-height: 100px;
+		box-sizing: border-box;
 		border-radius: $radius-panel;
 		background: $brand-dark;
 		color: $brand-light;
@@ -167,6 +178,7 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 			margin: 0 0 8px;
 			font-size: 14px;
 			font-weight: 600;
+			line-height: 1.35;
 		}
 
 		h1 {
@@ -175,12 +187,14 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 			color: $surface;
 			font-size: clamp(24px, 3vw, 34px);
 			font-weight: 700;
-			line-height: 1.2;
+			line-height: 1.35;
 		}
 
 		> p:last-child {
 			margin: 8px 0 0;
+			color: $surface;
 			font-size: 15px;
+			line-height: 1.35;
 		}
 	}
 
@@ -223,12 +237,20 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		box-sizing: border-box;
 		min-width: 0;
 		padding: clamp(12px, 2vw, 24px);
+	}
 
+	&__panel--options {
+		width: 100%;
+		max-width: $settings-max-width;
 	}
 
 	&__generated-content {
+		.mb-onboarding-gallery .mb-onboarding-gallery-form label img {
+			max-width: min(90vw, #{$settings-gallery-max-width});
+		}
+
 		.mb-onboarding-commons {
-			max-width: none;
+			max-width: $settings-max-width;
 			margin: 0;
 			text-align: start;
 		}
@@ -236,21 +258,106 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		.mb-onboarding-commons + .mb-onboarding-commons {
 			margin-top: 24px;
 		}
+
+		.mb-onboarding-step-title {
+			margin: 0;
+			color: $ink;
+			font-size: 20px;
+			font-weight: 600;
+			line-height: 1.35;
+			text-align: start;
+		}
+
+		.mb-onboarding-setup-item {
+			margin: 0 0 8px;
+			padding: 10px 12px;
+			border: 1px solid $line;
+			border-radius: $radius-control;
+			background: $canvas;
+		}
+
+		.mb-onboarding-list { margin: 16px 0 0; }
+
+		.mb-onboarding-setup-item {
+			justify-content: space-between;
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 8px;
+			font-size: 13px;
+			line-height: 1.45;
+			text-align: start;
+		}
+
+		.mb-onboarding-pages .mb-onboarding-setup-item-name {
+			display: grid;
+			grid-template-columns: 14px minmax(0, 1fr);
+			align-items: center;
+			column-gap: 8px;
+		}
+
+		.mb-onboarding-page-icon { grid-row: 1 / span 2; }
+		.mb-onboarding-setup-item-hint { grid-column: 2; color: $muted; font-size: 11px; }
+		.mb-onboarding-pages .mb-onboarding-setup-item-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+		.mb-onboarding-row-link {
+			display: inline-grid;
+			margin: 0;
+			width: 30px;
+			height: 30px;
+			place-items: center;
+			border: 1px solid $line;
+			border-radius: $radius-control;
+			background: $surface;
+			color: $muted;
+
+			.dashicons { margin: 0; color: $muted; font-size: 14px; width: 14px; height: 14px; }
+			&:hover { background: $surface-hover; }
+		}
+
+		.mb-onboarding-components .mb-onboarding-component-item {
+			@include panel;
+			margin: 0 0 8px;
+			padding: 16px;
+		}
+
+		.mb-onboarding-component-item-body {
+			width: 100%;
+			font-size: 13px;
+			line-height: 1.45;
+		}
+
+		.mb-onboarding-component-item-pill { display: none; }
+
+		.mb-onboarding-shortcode {
+			display: block;
+			margin: 8px 0 0;
+			padding: 8px;
+			border: 1px solid $line;
+			border-radius: $radius-control;
+			background: $canvas;
+			color: $ink;
+			overflow-wrap: anywhere;
+		}
 	}
 
 	.form-table {
 		display: block;
+		max-width: $settings-max-width;
 		margin: 0;
 
 		> tbody {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr);
-			gap: 20px;
+			gap: 16px;
 		}
 
 		> tbody > tr {
 			display: block;
 			min-width: 0;
+		}
+
+		> tbody > tr:not(:has(> th:not(:empty), > td > :not(input[type="hidden"]))) {
+			display: none;
 		}
 
 		th,
@@ -264,9 +371,9 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		}
 
 		th {
-			margin-bottom: 6px;
+			margin-bottom: 8px;
 			color: $ink;
-			font-size: 14px;
+			font-size: 13px;
 		}
 
 		td,
@@ -275,7 +382,43 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		}
 
 		.description {
-			margin-top: 6px;
+			margin-block: 8px 0;
+			font-size: 12px;
+			line-break: strict;
+			overflow-wrap: break-word;
+			text-wrap: pretty;
+
+			p {
+				line-break: inherit;
+				overflow-wrap: inherit;
+				text-wrap: inherit;
+			}
+		}
+
+		> tbody > tr:has(> td > input[type="checkbox"]) {
+			display: grid;
+			grid-template-columns: 16px minmax(0, 1fr);
+			column-gap: 8px;
+
+			> th {
+				grid-column: 2;
+				grid-row: 1;
+				margin: 0;
+			}
+
+			> td {
+				display: contents;
+
+				> input[type="checkbox"] {
+					grid-area: 1 / 1;
+					margin: 2px 0 0;
+				}
+
+				> .description {
+					grid-column: 2;
+					margin-top: $description-gap;
+				}
+			}
 		}
 
 		:is(input[type="text"], input[type="password"], input[type="number"], input[type="email"], input[type="url"], select, textarea) {
@@ -285,7 +428,7 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 			min-height: $touch-height;
 			margin: 0;
 			padding: 6px 12px;
-			border: 1px solid $control-line;
+			border: 1px solid $input-border;
 			border-radius: $radius-control;
 			color: $ink;
 			font-size: 13px;
@@ -314,13 +457,13 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 				transform: translateY(-50%);
 				display: grid;
 				place-items: center;
-				width: $control-height;
-				height: $control-height;
+				width: 28px;
+				height: 28px;
 				padding: 0;
 				border: 0;
 				border-radius: $radius-control;
-				background: transparent;
-				color: $brand;
+				background: $surface-hover;
+				color: $muted;
 				cursor: pointer;
 
 				&:hover:not(:disabled) {
@@ -377,16 +520,54 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 	.mbcf-builder-actions {
 		@include panel;
 		position: static;
-		justify-content: flex-end;
+		justify-content: space-between;
 		gap: 8px 12px;
 		margin: 0 0 16px;
-		padding: 14px 16px;
+		padding: 16px 24px;
+	}
 
-		#mbcf-reset-default {
-			border-color: transparent;
-			background: transparent;
-			color: $brand;
-		}
+	.mbcf-builder-status,
+	.mbcf-builder-profile,
+	.mbcf-builder-action-buttons,
+	.mbcf-profile-badges {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.mbcf-pill {
+		display: inline-flex;
+		align-items: center;
+		padding: 4px 8px;
+		border-radius: $radius-control;
+		font-size: 11px;
+		font-weight: 600;
+	}
+
+	.mbcf-customized-status,
+	.mbcf-section-new,
+	.mbcf-profile-badge {
+		background: $success-bg;
+		color: $success-text;
+	}
+
+	.mbcf-builder-actions .mbcf-customized-status { border: 1px solid $success-text; }
+
+	.mbcf-profile-chip {
+		border: 1px solid $muted;
+		background: $surface-hover;
+		color: $muted;
+	}
+
+	.mbcf-unsaved-status,
+	.mbcf-profile-dev {
+		background: $warning-bg;
+		color: $warning-text;
+	}
+
+	[hidden] {
+		display: none !important;
 	}
 
 	.mbcf-layout {
@@ -398,16 +579,109 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 	}
 
 	.mbcf-profile-toolbar {
-		margin-bottom: 12px;
+		padding: 16px;
 
 		summary {
+			display: grid;
+			gap: 12px;
 			cursor: pointer;
+			list-style: none;
+
+			&::-webkit-details-marker { display: none; }
 		}
 
-		&:not([open]) summary {
-			margin-bottom: 0;
+		.mbcf-profile-title {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin: 0;
+		}
+
+		.dashicons {
+			color: $muted;
+		}
+
+		&[open] .mbcf-profile-title > .dashicons { transform: rotate(180deg); }
+		&:not([open]) .mbcf-profile-body { display: none; }
+	}
+
+	.mbcf-profile-badges { gap: 4px; }
+	.mbcf-profile-badges .mbcf-profile-badge { border: 1px solid $brand-dark; }
+	.mbcf-profile-badges .mbcf-profile-dev { border: 1px solid $warning-text; }
+
+	.mbcf-profile-body {
+		display: grid;
+		gap: 4px;
+		margin-top: 12px;
+	}
+
+	.mbcf-profile-mode,
+	.mbcf-profile-toolbar-actions {
+		margin: 0;
+	}
+
+	.mbcf-profile-mode { gap: 4px; }
+
+	.mbcf-profile-mode-opt,
+	.mbcf-profile-manual-engine {
+		gap: 8px;
+		font-size: 13px;
+	}
+
+	.mbcf-profile-body input { margin: 0; }
+
+	.mbcf-profile-body input[type="radio"] {
+		appearance: none;
+		display: inline-grid;
+		place-items: center;
+		border: 1px solid $checkbox-border;
+		border-radius: 50%;
+		background: $surface;
+		box-shadow: none;
+
+		&:checked {
+			border-color: $brand;
+			background: $brand;
+		}
+
+		&:checked::before {
+			content: "";
+			width: 6px;
+			height: 6px;
+			margin: 0;
+			border-radius: 50%;
+			background: $surface;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $focus;
+			outline-offset: 2px;
 		}
 	}
+
+	.mbcf-profile-manual {
+		display: grid;
+		gap: 8px;
+	}
+
+	.mbcf-profile-manual-engines {
+		display: grid;
+		gap: 4px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+
+		legend { margin-bottom: 4px; font-weight: 600; }
+	}
+
+	.mbcf-profile-manual-bl {
+		display: grid;
+
+		label { color: $ink; font-weight: 600; }
+		select { width: 100%; min-height: $touch-height; }
+	}
+
+	.mbcf-profile-toolbar-actions { margin-top: 8px; }
 
 	.mbcf-field-dialog {
 		@include panel;
@@ -445,6 +719,17 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		}
 	}
 
+	.mbcf-field-dialog input[aria-invalid="true"] {
+		border-color: $danger-fill;
+	}
+
+	.mbcf-field-dialog__input-error {
+		margin: 4px 0 0;
+		color: $danger-text;
+		font-size: 12px;
+		font-weight: 600;
+	}
+
 	.mbcf-field-dialog__body {
 		padding: 20px;
 	}
@@ -467,41 +752,52 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		margin-top: 16px;
 	}
 
-	#mbcf-sections {
-		gap: 16px;
-	}
+	#mbcf-sections { gap: 12px; }
 
-	.mbcf-form-area {
-		width: 100%;
-	}
+	.mbcf-form-area { width: 100%; }
 
 	.mbcf-builder-sidebar {
 		flex-basis: clamp(270px, 27%, $sidebar-width);
 		width: clamp(270px, 27%, $sidebar-width);
+		position: static;
+		max-height: none;
+		overflow: visible;
 		gap: 16px;
 	}
 
-	.mbcf-section,
+	.mbcf-section {
+		margin: 0;
+		border: 0;
+		background: transparent;
+	}
+
+	.mbcf-section-surface,
 	.mbcf-sidebar-panel {
 		@include panel;
 		margin: 0;
 		box-shadow: none;
 	}
 
-	.mbcf-sidebar-panel {
-		padding: 18px 16px;
+	.mbcf-section--dirty .mbcf-section-surface {
+		border-color: $new-section-border;
+		box-shadow: inset 0 0 0 1px $new-section-border;
+	}
+
+	.mbcf-sidebar-panel { padding: 16px; }
+
+	.mbcf-sidebar-panel.mbcf-profile-toolbar {
+		border-color: $warning-line;
+		background: $warning-bg;
 	}
 
 	.mbcf-section-separator {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: 8px;
-		padding: 8px 12px;
-		border-bottom: 1px solid $line;
+		gap: 12px;
+		margin-bottom: 12px;
 
 		hr {
-			flex: 1 1 60px;
+			flex: 1 1 32px;
 			margin: 0;
 			border: 0;
 			border-top: 1px solid $control-line;
@@ -511,7 +807,6 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 			margin-inline-start: auto;
 			background: $success-bg;
 			border-color: $success-line;
-			color: $success-text;
 		}
 	}
 
@@ -525,43 +820,186 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		}
 	}
 
-	.mbcf-lang-tab--translated::after {
-		content: "";
-		display: inline-block;
-		width: 6px;
-		height: 6px;
-		margin-inline-start: 5px;
-		border-radius: 50%;
-		background: $success-text;
-		vertical-align: middle;
-	}
-
 	.mbcf-section-footer {
 		margin: 0;
-		padding: 12px 16px;
-		background: $surface;
+		padding: 8px 14px 12px;
+		background: transparent;
 		border: 0;
-		border-radius: inherit;
 	}
 
 	.mbcf-section-header {
 		align-items: center;
+		padding: 12px 14px 8px;
+		border: 0;
+		border-radius: $radius-panel;
+		background: transparent;
+	}
+
+	.mbcf-section-surface { border-radius: $radius-panel; }
+
+	.mbcf-section--collapsed .mbcf-section-header { padding-bottom: 12px; }
+
+	.mbcf-section-actions {
+		align-items: center;
+		gap: 6px;
+		padding-top: 0;
+	}
+
+	.mbcf-section-toggle { flex: none; }
+
+	button.button-link:is(.mbcf-section-toggle, .mbcf-tpl-configure-btn) {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		box-sizing: border-box;
+		min-height: 26px;
+		padding: 2px 6px;
+		border: 1px solid transparent;
+		border-radius: $radius-control;
+		background: transparent;
+		color: $brand;
+		font-weight: 600;
+		line-height: 1.4;
+		text-decoration: none;
+
+		&:is(:hover, :focus-visible) {
+			border-color: $line;
+			background: $brand-light;
+			color: $brand-dark;
+			text-decoration: none;
+		}
+
+		.dashicons {
+			display: grid;
+			flex: none;
+			place-items: center;
+			width: 12px;
+			height: 12px;
+			margin: 0;
+			font-size: 12px;
+			line-height: 1;
+			text-decoration: none;
+		}
+
+		&[aria-expanded="true"] .dashicons { transform: rotate(180deg); }
+	}
+
+	.mbcf-section-count { color: $muted; font-size: 12px; }
+	.mbcf-section-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+	.mbcf-section--collapsed :is(.mbcf-section-subtitle-line, button.mbcf-section-title-edit-btn.button-link) {
+		display: none;
 	}
 
 	.mbcf-row {
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-columns: 50px minmax(0, 1fr);
+		align-items: start;
+	}
 
-		> .mbcf-remove-row {
-			grid-column: 2;
-			justify-self: end;
+	.mbcf-row-tools {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		padding-block-start: 2px;
+	}
+
+	.mbcf-row-tools .mbcf-row-handle,
+	.mbcf-row-tools button.button-link.mbcf-remove-row {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: 24px;
+		min-height: 20px;
+		height: 20px;
+		margin: 0;
+		padding: 0;
+		border: 1px solid transparent;
+		border-radius: $radius-control;
+		font-size: 14px;
+
+		&:is(:hover, :focus-visible) {
+			border-color: $line;
+			background: $surface-hover;
+			color: $muted;
 		}
 	}
 
-	.mbcf-slot-actions {
-		display: flex;
-		justify-content: flex-end;
-		margin-top: auto;
+	.mbcf-row-main { min-width: 0; }
+
+	.mbcf-row-slots {
+		display: grid;
+		grid-template-columns: repeat(var(--mbcf-columns, 1), minmax(0, 1fr));
+		align-items: start;
+	}
+
+	.mbcf-row-slots--2col { --mbcf-columns: 2; }
+	.mbcf-row-slots--3col { --mbcf-columns: 3; }
+	.mbcf-row-slots--4col { --mbcf-columns: 4; }
+
+	.mbcf-row-editors:has(> :not([hidden])) {
+		display: grid;
+		gap: 8px;
+		margin-top: 8px;
+	}
+
+	.mbcf-add-row-menu {
+		position: relative;
+		margin: 0;
+
+		summary.button {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			box-sizing: border-box;
+			margin: 0;
+			vertical-align: middle;
+			list-style: none;
+
+			&::-webkit-details-marker { display: none; }
+
+			.dashicons {
+				display: block;
+				flex: none;
+				margin: 0;
+				color: $muted;
+				line-height: 1;
+			}
+		}
+
+		&[open] summary .dashicons { transform: rotate(180deg); }
+	}
+
+	.mbcf-row-choices {
+		@include panel;
+		position: absolute;
+		z-index: 3;
+		inset-block-start: calc(100% + 4px);
+		inset-inline-start: 0;
+		min-width: 130px;
+		margin: 0;
+		padding: 4px;
+		box-shadow: 0 4px 14px rgba($ink, .12);
+
+		button {
+			display: block;
+			width: 100%;
+			padding: 8px;
+			border: 0;
+			border-radius: $radius-checkbox;
+			background: transparent;
+			color: $ink;
+			text-align: start;
+			cursor: pointer;
+
+			&:hover { background: $brand-light; }
+		}
+	}
+
+	.mbcf-add-row-menu .dashicons,
+	.mbcf-profile-title .dashicons {
+		width: 14px;
+		height: 14px;
+		font-size: 14px;
 	}
 
 	// Keep icon and text aligned while the whole action changes appearance.
@@ -570,7 +1008,6 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		.mbcf-section-subtitle-edit-btn,
 		.mbcf-field-settings-btn,
 		.mbcf-edit-meta,
-		.mbcf-section-card__remove-btn,
 		.mbcf-remove-row,
 		.mbcf-remove-field
 	) {
@@ -583,7 +1020,7 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		border: 1px solid transparent;
 		border-radius: $radius-control;
 		background-color: transparent;
-		color: $brand;
+		color: $muted;
 		line-height: 1.4;
 		text-decoration: none;
 
@@ -603,8 +1040,8 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		}
 	}
 
-	button.button-link:is(.mbcf-remove-row, .mbcf-remove-field, .mbcf-section-card__remove-btn) {
-		color: $danger-text;
+	button.button-link:is(.mbcf-remove-row, .mbcf-remove-field) {
+		color: $muted;
 
 		&:is(:hover, :focus-visible) {
 			border-color: $danger-line;
@@ -624,7 +1061,17 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 	}
 
 	.mbcf-section-meta-cols {
-		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+
+	.mbcf-section-card__remove-btn.button,
+	#mbcf-reset-default.button {
+		background: $danger-bg;
+		border-color: $danger-line;
+		color: $danger-text;
+
+		&:hover { background: $danger-line; }
 	}
 
 	.mbcf-section-card {
@@ -633,9 +1080,13 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		background: transparent;
 	}
 
+	.mbcf-section-card__label { min-width: 0; }
+
+	.mbcf-section-card__label > .mbcf-section-card__text { display: block; }
+
 	.mbcf-section-card--title .mbcf-section-card__text {
 		color: $ink;
-		font-size: 17px;
+		font-size: 16px;
 		font-weight: 600;
 	}
 
@@ -655,7 +1106,7 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 	}
 
 	.mbcf-rows {
-		padding: 0 16px;
+		padding: 0 14px;
 		gap: 8px;
 	}
 
@@ -668,14 +1119,14 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 	.mbcf-slot {
 		box-sizing: border-box;
 		min-width: 0;
-		min-height: 48px;
+		min-height: 38px;
 		border-radius: $radius-control;
 	}
 
 	.mbcf-slot--filled {
-		padding: 8px 9px;
+		padding: 3px 8px;
 		border-color: $line;
-		background: $surface;
+		background: $canvas;
 	}
 
 	.mbcf-slot--empty {
@@ -689,6 +1140,51 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 	.mbcf-section-placeholder {
 		border-color: $brand;
 		background: $brand-light;
+	}
+
+	.mbcf-slot-header {
+		display: grid;
+		grid-template-columns: 14px minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 4px;
+		min-height: 30px;
+	}
+
+	.mbcf-field-tools {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+
+		button.button-link,
+		.mbcf-locked {
+			display: grid;
+			place-items: center;
+			box-sizing: border-box;
+			width: 24px;
+			height: 24px;
+			min-height: 24px;
+			margin: 0;
+			padding: 0;
+			color: $muted;
+		}
+	}
+
+	.mbcf-slot-header .dashicons,
+	.mbcf-field-tools .dashicons,
+	.mbcf-row-tools .dashicons {
+		width: 14px;
+		height: 14px;
+		font-size: 14px;
+		line-height: 1;
+	}
+
+	.mbcf-slot-header .mbcf-field-tools .mbcf-locked { width: 24px; height: 24px; }
+
+	.mbcf-field-label,
+	.mbcf-tpl-field-name {
+		min-width: 0;
+		overflow-wrap: anywhere;
+		white-space: normal;
 	}
 
 	.mbcf-field-label {
@@ -705,29 +1201,248 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		color: $muted;
 	}
 
-	.mbcf-add-row.button {
-		border-color: transparent;
-		background: transparent;
-		color: $brand;
-	}
-
 	.mbcf-profile-info,
 	.mbcf-tpl-card,
-	.mbcf-field-settings,
-	.mbcf-section-title-editor,
-	.mbcf-section-subtitle-editor {
+	.mbcf-field-settings {
 		border-color: $line;
 		border-radius: $radius-control;
 		background: $surface-alt;
 	}
 
 	.mbcf-tpl-card {
-		padding: 10px 12px;
+		padding: 4px 7px;
+		border-color: $input-border;
+		background: $surface;
+	}
+
+	.mbcf-tpl-card__header {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 2px 8px;
+		padding: 0;
+	}
+
+	.mbcf-tpl-card__title { margin: 0; font-size: 13px; }
+	.mbcf-tpl-card__actions { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+
+	.mbcf-tpl-quick-add.button {
+		margin: 0;
+		min-height: 28px;
+		padding: 4px 8px;
+		background: $brand-light;
+		border-color: transparent;
+		color: $brand;
+
+		&:enabled { border-color: $brand; }
+	}
+
+	.mbcf-tpl-configure-btn {
+		justify-self: start;
+		margin: 0;
+	}
+
+	.mbcf-tpl-card:has(.mbcf-tpl-configure-btn[aria-expanded="true"]) { background: $surface-alt; }
+	.mbcf-tpl-card__notice { margin: 0; }
+
+	.mbcf-tpl-configurator {
+		margin-top: 6px;
+		padding: 7px 9px;
+		border: 1px solid $line;
+		border-radius: 6px;
+		background: $surface;
+	}
+
+	.mbcf-tpl-field-list {
+		display: grid;
+		gap: 4px;
+		margin: 0;
+	}
+
+	.mbcf-tpl-field-row { padding: 0; }
+
+	.mbcf-tpl-field-label {
+		display: grid;
+		grid-template-columns: 16px minmax(0, 1fr) auto;
+		align-items: start;
+		gap: 5px;
+		padding: 0;
+		color: $ink;
+		line-height: 1.45;
+
+		input[type="checkbox"] { margin: 1px 0 0; }
+	}
+
+	.mbcf-tpl-field-flags {
+		display: grid;
+		grid-template-columns: 13px auto;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 4px;
+
+		.dashicons {
+			width: 13px;
+			height: 13px;
+			color: $muted;
+			font-size: 13px;
+			line-height: 1;
+		}
+	}
+
+	.mbcf-tpl-field-status {
+		grid-column: 2;
+		padding: 2px 7px;
+		border-radius: 5px;
+		background: $surface-hover;
+		color: $muted;
+		font-size: 11px;
+		font-style: normal;
+		line-height: 1.35;
+		white-space: nowrap;
+	}
+
+	.mbcf-tpl-fields-help {
+		margin: 5px 0 0;
+		padding-top: 5px;
+		border-top: 1px solid $line;
+		color: $muted;
+		font-size: 11px;
 	}
 
 	.mbcf-profile-info {
 		background: $success-bg;
 		color: $success-text;
+	}
+
+	.mbcf-lang-tabs {
+		flex-wrap: wrap;
+		justify-content: flex-start;
+		gap: 4px;
+		border: 0;
+	}
+
+	.mbcf-lang-tab {
+		max-width: 100%;
+		margin: 0;
+		padding: 4px 8px;
+		border: 1px solid $line;
+		border-radius: $radius-control;
+		background: $surface;
+		color: $ink;
+		text-align: start;
+		overflow-wrap: anywhere;
+
+		&:is(:hover, :focus-visible) { background: $brand-light; }
+	}
+
+	.mbcf-section-text-editor:not([hidden]) {
+		display: grid;
+		gap: 12px;
+		min-width: 0;
+		margin: 0 14px 10px;
+		padding: 12px;
+		border: 1px solid $input-border;
+		border-radius: $radius-control;
+		background: $surface-alt;
+	}
+
+	.mbcf-section-text-editor__field {
+		display: grid;
+		gap: 4px;
+		min-width: 0;
+		max-width: $settings-max-width;
+		color: $ink;
+		font-size: 12px;
+		font-weight: 600;
+
+		input[type="text"] {
+			box-sizing: border-box;
+			width: 100%;
+			min-width: 0;
+			min-height: $touch-height;
+			margin: 0;
+			padding: 6px 10px;
+			border: 1px solid $input-border;
+			border-radius: $radius-control;
+			background: $surface;
+			color: $ink;
+			font-size: 13px;
+
+			&:focus {
+				border-color: $focus;
+				box-shadow: 0 0 0 1px $focus;
+			}
+		}
+	}
+
+	.mbcf-section-text-editor .mbcf-lang-tabs { margin: 0; }
+
+	.mbcf-section-text-editor__actions {
+		display: flex;
+		justify-content: flex-end;
+	}
+
+	.mbcf-row-editors .mbcf-field-settings:not([hidden]) {
+		display: block;
+		min-width: 0;
+		margin: 0;
+		padding: 12px;
+		border: 1px solid $line;
+		border-radius: $radius-control;
+		background: $surface-alt;
+	}
+
+	.mbcf-field-settings-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 8px;
+		margin-bottom: 8px;
+	}
+
+	.mbcf-field-settings .mbcf-lang-content--active {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.mbcf-field-settings .mbcf-field-settings-label {
+		display: grid;
+		flex: 1;
+		gap: 4px;
+		min-width: 0;
+		text-align: start;
+	}
+
+	.mbcf-field-settings .mbcf-field-settings-label > input {
+		width: 100%;
+		min-width: 0;
+		height: 38px;
+		margin: 0;
+		padding: 6px 10px;
+	}
+
+	.mbcf-field-settings .mbcf-field-settings-row--check,
+	.mbcf-field-settings .mbcf-field-settings-row--actions {
+		padding: 0;
+	}
+
+	.mbcf-field-settings .mbcf-field-settings-row--actions {
+		justify-content: flex-end;
+		margin: 0;
+	}
+
+	.mbcf-section-card__remove-btn.button {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+
+		.dashicons {
+			flex: none;
+			margin: 0;
+			font-size: 14px;
+			line-height: 1;
+		}
 	}
 
 	.mbcf-profile-unavailable,
@@ -775,13 +1490,27 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		color: $brand;
 	}
 
+	.mbcf-lang-tab--translated {
+		border-color: $success-text;
+		background: $success-text;
+		color: $surface;
+		font-weight: 700;
+
+		&:hover { background: $brand-dark; }
+
+		&.mbcf-lang-tab--active {
+			outline: 1px solid $success-text;
+			outline-offset: 1px;
+		}
+	}
+
 	input[type="text"],
 	select,
 	textarea {
 		box-sizing: border-box;
 		max-width: 100%;
 		min-height: $control-height;
-		border-color: $control-line;
+		border-color: $input-border;
 		border-radius: $radius-control;
 		background-color: $surface;
 		color: $ink;
@@ -792,9 +1521,6 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		border-color: $brand;
 	}
 
-	input[type="radio"]:checked::before {
-		background-color: $brand;
-	}
 
 	.notice {
 		@include notice($info-bg, $info-line, $info-text);
@@ -886,8 +1612,7 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 		}
 
 		.mbcf-section-header,
-		.mbcf-section-footer,
-		.mbcf-section-separator {
+		.mbcf-section-footer {
 			padding-inline: 10px;
 		}
 
@@ -895,8 +1620,13 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 			padding-inline: 10px;
 		}
 
-		.mbcf-row-slots--2col {
-			flex-direction: column;
+		.mbcf-section-text-editor:not([hidden]) {
+			margin-inline: 10px;
+		}
+
+		.mbcf-row-slots,
+		.mbcf-field-settings .mbcf-lang-content--active {
+			grid-template-columns: minmax(0, 1fr);
 		}
 
 		.button {
@@ -907,5 +1637,33 @@ body:has(.mbcf-settings) .mybooking-admin-modal {
 			white-space: normal;
 			overflow-wrap: anywhere;
 		}
+	}
+}
+
+.mybooking-settings input[type="checkbox"] {
+	box-sizing: border-box;
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	border-color: $checkbox-border;
+	border-radius: $radius-checkbox;
+	box-shadow: none;
+
+	&:checked {
+		border-color: $brand;
+		background: $brand;
+	}
+
+	&:checked::before {
+		content: "";
+		box-sizing: border-box;
+		float: none;
+		display: block;
+		width: 8px;
+		height: 5px;
+		margin: 3px auto 0;
+		border: solid $surface;
+		border-width: 0 0 2px 2px;
+		transform: rotate(-45deg);
 	}
 }

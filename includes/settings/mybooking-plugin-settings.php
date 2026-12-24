@@ -175,11 +175,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 			);
 			$tab = $tabs[ $active_tab ];
 			$is_generated_content = $active_tab === 'generated_content';
-			$settings_label = _x( 'Mybooking Settings', 'settings_context', 'mybooking-reservation-engine' );
+			$settings_label = __( 'Settings' );
 			?>
 			<div class="wrap mybooking-settings">
 				<header class="mybooking-settings__header">
-					<p><?php echo esc_html( $settings_label ); ?></p>
+					<p>MyBooking&nbsp; / &nbsp;<?php echo esc_html( $settings_label ); ?></p>
 					<h1><?php echo esc_html( $tab['title'] ); ?></h1>
 					<?php echo wp_kses_post( $tab['description'] ?? '' ); ?>
 				</header>
@@ -202,13 +202,13 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 				<?php if ( $is_generated_content ) : ?>
 					<div class="mybooking-settings__panel mybooking-settings__generated-content">
-						<?php MybookingPluginOnBoarding::render_pages_and_components(); ?>
+						<?php MybookingPluginOnBoarding::render_pages_and_components( true ); ?>
 					</div>
 				<?php else : ?>
 				<form action="options.php" method="POST">
 					<?php if ( ! $is_checkout ) : ?>
 						<?php settings_fields( $tab['group'] ); ?>
-						<div class="mybooking-settings__panel">
+						<div class="mybooking-settings__panel<?php echo in_array( $active_tab, [ 'complements_options', 'configuration_options', 'css_options' ], true ) ? ' mybooking-settings__panel--options' : ''; ?>">
 							<table class="form-table" role="presentation">
 								<?php do_settings_fields( 'mybooking-plugin-configuration', $tab['section'] ); ?>
 							</table>
@@ -231,10 +231,17 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 							?>
 							<div class="mbcf-settings">
 								<div class="mbcf-builder-actions">
-									<?php submit_button( null, 'primary', 'submit', false ); ?>
-									<button type="button" id="mbcf-reset-default" class="button button-secondary">
-										<?php echo esc_html_x( 'Reset to default', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?>
-									</button>
+									<div class="mbcf-builder-status">
+										<span class="mbcf-pill mbcf-customized-status"><?php echo esc_html_x( 'Custom form', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?></span>
+										<span class="mbcf-builder-profile"></span>
+									</div>
+									<div class="mbcf-builder-action-buttons">
+										<span class="mbcf-pill mbcf-unsaved-status" id="mbcf-unsaved" role="status" hidden><?php echo esc_html_x( 'Unsaved changes', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?></span>
+										<button type="button" id="mbcf-reset-default" class="button button-secondary">
+											<?php echo esc_html_x( 'Reset to default', 'checkout_form_builder', 'mybooking-reservation-engine' ); ?>
+										</button>
+										<?php submit_button( null, 'primary', 'submit', false ); ?>
+									</div>
 								</div>
 								<div id="mybooking-checkout-form-builder"
 									 data-config="<?php echo esc_attr( wp_json_encode( $cf_config ) ); ?>"
@@ -287,40 +294,20 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 		 */
 		public function wp_settings_init() {
 
-		  // == Register mybooking settings setting
-
-		  register_setting('mybooking_plugin_settings_group_connection',
-		                   'mybooking_plugin_settings_connection');
-
-		  register_setting('mybooking_plugin_settings_group_configuration',
-		                   'mybooking_plugin_settings_configuration');
-
-		  register_setting('mybooking_plugin_settings_group_options',
-		                   'mybooking_plugin_settings_options');
-
-		  register_setting('mybooking_plugin_settings_group_renting',
-		                   'mybooking_plugin_settings_renting');
-
-		  register_setting('mybooking_plugin_settings_group_activities',
-		                   'mybooking_plugin_settings_activities');
-
-		  register_setting('mybooking_plugin_settings_group_transfer',
-		                   'mybooking_plugin_settings_transfer');
-
-		  register_setting('mybooking_plugin_settings_group_google_places',
-		                   'mybooking_plugin_settings_google_places');
-
-		  register_setting('mybooking_plugin_settings_group_google_api_places',
-		                   'mybooking_plugin_settings_google_api_places');
-
-      register_setting('mybooking_plugin_settings_group_contact_form',
-                 		   'mybooking_plugin_settings_contact_form');
-
-      register_setting('mybooking_plugin_settings_group_complements',
-                 		   'mybooking_plugin_settings_complements');
-
-		  register_setting('mybooking_plugin_settings_group_css',
-		                   'mybooking_plugin_settings_css');
+		  $settings_groups = [
+		    'connection', 'configuration', 'options', 'renting', 'activities',
+		    'transfer', 'google_places', 'google_api_places', 'contact_form', 'complements', 'css',
+		  ];
+		  foreach ( $settings_groups as $settings_group ) {
+		    $option = 'mybooking_plugin_settings_' . $settings_group;
+		    register_setting( 'mybooking_plugin_settings_group_' . $settings_group, $option, [
+		      'sanitize_callback' => static function ( $input ) use ( $option ) {
+		        // The Settings API replaces an option wholesale. Keep keys managed by the
+		        // onboarding wizard or by another screen. Unchecked controls post an explicit empty value.
+		        return array_replace( (array) get_option( $option, [] ), is_array( $input ) ? $input : [] );
+		      },
+		    ] );
+		  }
 
 		  register_setting(
 		    'mybooking_plugin_settings_group_checkout_form',
@@ -730,7 +717,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 			echo sprintf(
 					'<div class="mybooking-settings__input-action">
-					<input id="mybooking_plugin_settings_api_key_active" aria-describedby="mybooking-api-key-description" type="text" name="mybooking_plugin_settings_connection[%s]" value="%s" class="regular-text" readonly />
+					<input id="mybooking_plugin_settings_api_key_active" aria-describedby="mybooking-api-key-description" type="password" autocomplete="off" name="mybooking_plugin_settings_connection[%s]" value="%s" class="regular-text" readonly />
 					<button type="button" aria-label="%s" id="mybooking_plugin_settings_api_key_active_btn">
 							<span class="dashicons dashicons-edit" aria-hidden="true"></span>
 					</button></div>',

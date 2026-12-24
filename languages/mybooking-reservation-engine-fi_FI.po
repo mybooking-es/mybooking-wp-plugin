@@ -683,11 +683,6 @@ msgctxt "plugin_settings"
 msgid "Settings"
 msgstr "Asetukset"
 
-#: includes/settings/mybooking-plugin-settings.php:77
-msgctxt "settings_context"
-msgid "Mybooking Settings"
-msgstr "Mybooking-asetukset"
-
 #: includes/settings/mybooking-plugin-settings.php:80
 msgctxt "settings_context"
 msgid ""
@@ -5344,18 +5339,6 @@ msgid "+ Add section"
 msgstr "+ Lisää osio"
 
 msgctxt "checkout_form_builder"
-msgid "+ Row (1 column)"
-msgstr "+ Rivi (1 sarake)"
-
-msgctxt "checkout_form_builder"
-msgid "+ Row (2 columns)"
-msgstr "+ Rivi (2 saraketta)"
-
-msgctxt "checkout_form_builder"
-msgid "Section title"
-msgstr "Osion otsikko"
-
-msgctxt "checkout_form_builder"
 msgid "Subtitle (optional)"
 msgstr "Alaotsikko (valinnainen)"
 
@@ -5384,20 +5367,12 @@ msgid "Error: builder data not found."
 msgstr "Virhe: muodostimen tietoja ei löydy."
 
 msgctxt "checkout_form_builder"
-msgid "This section contains required fields and cannot be removed."
-msgstr "Tämä osio sisältää pakollisia kenttiä eikä sitä voi poistaa."
-
-msgctxt "checkout_form_builder"
 msgid "This row contains required fields and cannot be removed."
 msgstr "Tämä rivi sisältää pakollisia kenttiä eikä sitä voi poistaa."
 
 msgctxt "checkout_form_builder"
 msgid "This field is required and cannot be removed."
 msgstr "Tämä kenttä on pakollinen eikä sitä voi poistaa."
-
-msgctxt "checkout_form_builder"
-msgid "Cannot replace a required field."
-msgstr "Pakollista kenttää ei voi korvata."
 
 msgctxt "checkout_form_builder"
 msgid "Label"
@@ -5422,10 +5397,6 @@ msgstr "&#10003; Valmis"
 msgctxt "checkout_form_builder"
 msgid "PH"
 msgstr "PH"
-
-msgctxt "checkout_form_builder"
-msgid "Req."
-msgstr "Pakoll."
 
 msgctxt "renting_complete"
 msgid "City"
@@ -5745,7 +5716,7 @@ msgstr "Määritä"
 
 msgctxt "checkout_form_builder"
 msgid "Already in form"
-msgstr "Jo lomakkeessa"
+msgstr "Käytössä"
 
 msgctxt "checkout_form_builder"
 msgid "Move selected fields"
@@ -5758,10 +5729,6 @@ msgstr "Osa valituista kentistä on jo lomakkeessa. Ne siirretään uuteen osioo
 msgctxt "checkout_form_builder"
 msgid "Section added."
 msgstr "Osio lisätty."
-
-msgctxt "checkout_form_builder"
-msgid "All fields in this template are already in the form."
-msgstr "Kaikki tämän mallin kentät ovat jo lomakkeessa."
 
 msgctxt "checkout_form_builder"
 msgid "Custom section"
@@ -5815,10 +5782,6 @@ msgstr "Asiakasluokitus"
 msgctxt "checkout_form_builder"
 msgid "Customer identity"
 msgstr "Asiakkaan henkilötiedot"
-
-msgctxt "checkout_form_builder"
-msgid "Detected engines"
-msgstr "Havaitut moottorit"
 
 msgctxt "checkout_form_builder"
 msgid "Driver / renter"
@@ -6079,10 +6042,20 @@ msgctxt "checkout_form_builder"
 msgid "Apply"
 msgstr "Käytä"
 
-#: includes/enqueue/class-mybooking-enqueue.php:182
+#: includes/enqueue/class-mybooking-enqueue.php:193
 msgctxt "checkout_form_builder"
-msgid "Enter a valid, unique key and a label."
-msgstr "Anna kelvollinen, yksilöllinen avain ja nimike."
+msgid "Enter a valid field key."
+msgstr "Anna kelvollinen kentän avain."
+
+#: includes/enqueue/class-mybooking-enqueue.php:194
+msgctxt "checkout_form_builder"
+msgid "This field key is already in use."
+msgstr "Tämä kentän avain on jo käytössä."
+
+#: includes/enqueue/class-mybooking-enqueue.php:195
+msgctxt "checkout_form_builder"
+msgid "Enter a label."
+msgstr "Anna selite."
 
 #: includes/enqueue/class-mybooking-enqueue.php:183
 msgctxt "checkout_form_builder"
@@ -6104,11 +6077,6 @@ msgctxt "checkout_form_builder"
 msgid "Unavailable"
 msgstr "Ei käytettävissä"
 
-#: includes/enqueue/class-mybooking-enqueue.php:187
-msgctxt "checkout_form_builder"
-msgid "No fields available for this account."
-msgstr "Tälle tilille ei ole käytettävissä kenttiä."
-
 #: includes/checkout-form/mybooking-checkout-form-section-title-presets.php:31
 msgctxt "checkout_form_builder"
 msgid "Rental options"
@@ -6125,3 +6093,56 @@ msgstr "Lisää erotin"
 msgctxt "checkout_form_builder"
 msgid "Remove separator"
 msgstr "Poista erotin"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add row"
+msgstr "Lisää rivi"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d column"
+msgstr "%d sarake"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d columns"
+msgstr "%d saraketta"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "New"
+msgstr "Uusi"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add"
+msgstr "Lisää"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Development only"
+msgstr "Vain kehitykseen"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Engines"
+msgstr "Moduulit"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Custom form"
+msgstr "Mukautettu lomake"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Unsaved changes"
+msgstr "Tallentamattomat muutokset"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Lock: fixed field. Select a field in use to move it."
+msgstr ""
+"Lukko: kiinteä kenttä. Valitse käytössä oleva kenttä siirtääksesi sen."

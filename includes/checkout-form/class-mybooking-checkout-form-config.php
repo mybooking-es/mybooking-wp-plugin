@@ -29,7 +29,7 @@ require_once __DIR__ . '/mybooking-checkout-form-section-templates.php';
  *         'rows'     => [
  *           [
  *             'id'     => string (UUID v4),
- *             'layout' => '1col' | '2col',
+ *             'layout' => '1col' | '2col' | '3col' | '4col',
  *             'fields' => string[]   // catalog keys or configured meta keys; null = empty slot
  *           ],
  *           ...
@@ -55,6 +55,7 @@ require_once __DIR__ . '/mybooking-checkout-form-section-templates.php';
 class MyBookingCheckoutFormConfig {
 
   const OPTION_KEY = 'mybooking_checkout_form_config';
+  const ROW_COLUMNS = [ '1col' => 1, '2col' => 2, '3col' => 3, '4col' => 4 ];
 
   /**
    * Returns the stored config normalized, or the default if none is saved yet.
@@ -150,7 +151,7 @@ class MyBookingCheckoutFormConfig {
    *  - Core fields required=true enforced in overrides.
    *  - Unknown fields rejected (slot becomes null).
    *  - Duplicate field keys deduplicated (first occurrence wins).
-   *  - 1col rows have exactly 1 slot; 2col rows have exactly 2 slots.
+   *  - Each row has exactly the number of slots specified by its layout.
    *  - null is the only valid empty-slot value.
    *  - Overrides: only known types (required, by_lang); strings sanitized.
    *  - Section and row IDs: alphanumeric+dashes, max 100 chars; regenerated if invalid.
@@ -189,13 +190,13 @@ class MyBookingCheckoutFormConfig {
           continue;
         }
 
-        $layout = isset( $row['layout'] ) && in_array( $row['layout'], [ '1col', '2col' ], true )
+        $layout = isset( $row['layout'] ) && is_string( $row['layout'] ) && isset( self::ROW_COLUMNS[ $row['layout'] ] )
           ? $row['layout'] : null;
         if ( $layout === null ) {
           continue;
         }
 
-        $slot_count = ( $layout === '2col' ) ? 2 : 1;
+        $slot_count = self::ROW_COLUMNS[ $layout ];
         $raw_fields = isset( $row['fields'] ) && is_array( $row['fields'] )
           ? array_values( $row['fields'] ) : [];
 
@@ -448,7 +449,7 @@ class MyBookingCheckoutFormConfig {
         if ( ! is_array( $row ) ) {
           return new WP_Error( 'invalid_row', sprintf( __( 'Row %d in section %d is not an array.', 'mybooking-reservation-engine' ), $ri, $si ) );
         }
-        if ( ! isset( $row['layout'] ) || ! in_array( $row['layout'], [ '1col', '2col' ], true ) ) {
+        if ( ! isset( $row['layout'] ) || ! is_string( $row['layout'] ) || ! isset( self::ROW_COLUMNS[ $row['layout'] ] ) ) {
           return new WP_Error( 'invalid_layout', sprintf( __( 'Row %d in section %d has an invalid layout.', 'mybooking-reservation-engine' ), $ri, $si ) );
         }
         if ( ! isset( $row['fields'] ) || ! is_array( $row['fields'] ) ) {

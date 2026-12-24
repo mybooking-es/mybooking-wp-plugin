@@ -86,10 +86,13 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
       // Settings
       if ( $screen->id == "toplevel_page_mybooking-plugin-configuration") {
+        $settings_script = '/admin-assets/js/mybooking-plugin-settings.js';
+        $settings_script_file = dirname( __DIR__, 2 ) . $settings_script;
+        $settings_script_mtime = is_file( $settings_script_file ) ? filemtime( $settings_script_file ) : false;
         wp_register_script('mybooking_wp_admin_settings',
-                          plugins_url( 'admin-assets/js/mybooking-plugin-settings.js', dirname(__DIR__) ),
+                          plugins_url( $settings_script, dirname(__DIR__) ),
                           array( 'jquery', 'wp-i18n' ),
-                          $this->version,
+                          $settings_script_mtime ? (string) $settings_script_mtime : $this->version,
                           true);
         wp_enqueue_script('mybooking_wp_admin_settings');
         wp_set_script_translations('mybooking_wp_admin_settings',
@@ -121,9 +124,6 @@ if ( ! defined( 'ABSPATH' ) ) exit;
         $checkout_form_strings = array_merge(
           array(
             'add_section'           => _x( '+ Add section',                                           'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'add_row_1col'          => _x( '+ Row (1 column)',                                        'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'add_row_2col'          => _x( '+ Row (2 columns)',                                       'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'section_title_ph'      => _x( 'Section title',                                           'checkout_form_builder', 'mybooking-reservation-engine' ),
             'section_subtitle_ph'   => _x( 'Subtitle (optional)',                                     'checkout_form_builder', 'mybooking-reservation-engine' ),
             'remove_section'        => _x( 'Remove section',                                          'checkout_form_builder', 'mybooking-reservation-engine' ),
             'remove_row'            => _x( 'Remove row',                                              'checkout_form_builder', 'mybooking-reservation-engine' ),
@@ -132,10 +132,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
             'drag_reorder'          => _x( 'Drag to reorder',                                         'checkout_form_builder', 'mybooking-reservation-engine' ),
             'drop_here'             => _x( 'Drop field here',                                         'checkout_form_builder', 'mybooking-reservation-engine' ),
             'no_data'               => _x( 'Error: builder data not found.',                          'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'cannot_remove_section' => _x( 'This section contains required fields and cannot be removed.', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'cannot_remove_row'     => _x( 'This row contains required fields and cannot be removed.',     'checkout_form_builder', 'mybooking-reservation-engine' ),
             'cannot_remove_field'   => _x( 'This field is required and cannot be removed.',                'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'cannot_replace_locked' => _x( 'Cannot replace a required field.',                            'checkout_form_builder', 'mybooking-reservation-engine' ),
             'field_label'           => _x( 'Label',                                                       'checkout_form_builder', 'mybooking-reservation-engine' ),
             'field_number_of_people'=> _x( 'Number of people',                                            'renting_complete',      'mybooking-reservation-engine' ),
             'field_placeholder'     => _x( 'Placeholder',                                                 'checkout_form_builder', 'mybooking-reservation-engine' ),
@@ -144,7 +142,6 @@ if ( ! defined( 'ABSPATH' ) ) exit;
             'field_settings_done'   => _x( '&#10003; Done',                                               'checkout_form_builder', 'mybooking-reservation-engine' ),
             'tag_label'             => _x( 'Label',                                                       'checkout_form_builder', 'mybooking-reservation-engine' ),
             'tag_placeholder'       => _x( 'PH',                                                          'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'tag_required'          => _x( 'Req.',                                                        'checkout_form_builder', 'mybooking-reservation-engine' ),
             'badge_date'                => _x( 'date',                'checkout_form_builder', 'mybooking-reservation-engine' ),
             'badge_tel'                 => _x( 'tel',                 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'builder_error'             => _x( 'Builder error:',      'checkout_form_builder', 'mybooking-reservation-engine' ),
@@ -164,12 +161,20 @@ if ( ! defined( 'ABSPATH' ) ) exit;
             'translated'             => _x( 'Translated',                                                                                                               'checkout_form_builder', 'mybooking-reservation-engine' ),
             'not_translated'         => _x( 'Not translated',                                                                                                           'checkout_form_builder', 'mybooking-reservation-engine' ),
             'section_templates'      => _x( 'Section templates',                                                                                                        'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'unsaved_changes' => _x( 'Unsaved changes', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'template_fields_help' => _x( 'Lock: fixed field. Select a field in use to move it.', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'configure'              => _x( 'Configure',                                                                                                                'checkout_form_builder', 'mybooking-reservation-engine' ),
             'already_in_form'        => _x( 'Already in form',                                                                                                          'checkout_form_builder', 'mybooking-reservation-engine' ),
             'move_selected_fields'   => _x( 'Move selected fields',                                                                                                     'checkout_form_builder', 'mybooking-reservation-engine' ),
             'move_selected_confirm'  => _x( 'Some selected fields are already in the form. They will be moved to the new section. Continue?',                            'checkout_form_builder', 'mybooking-reservation-engine' ),
             'section_added'          => _x( 'Section added.',                                                                                                           'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'all_fields_in_template' => _x( 'All fields in this template are already in the form.',                                                                      'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'add_row' => _x( 'Add row', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'row_one_column' => _x( '%d column', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'row_multiple_columns' => _x( '%d columns', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'new_section' => _x( 'New', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'add_template' => _x( 'Add', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'development_only' => _x( 'Development only', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'profile_engines' => _x( 'Engines', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'field_add' => _x( 'Add field', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'native_field' => _x( 'MyBooking field', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'meta_field' => _x( 'Custom field', 'checkout_form_builder', 'mybooking-reservation-engine' ),
@@ -185,19 +190,19 @@ if ( ! defined( 'ABSPATH' ) ) exit;
             'meta_options' => _x( 'Options, one per line (value | label)', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'field_cancel' => _x( 'Cancel', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'field_apply' => _x( 'Apply', 'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'meta_invalid' => _x( 'Enter a valid, unique key and a label.', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'meta_key_invalid' => _x( 'Enter a valid field key.', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'meta_key_duplicate' => _x( 'This field key is already in use.', 'checkout_form_builder', 'mybooking-reservation-engine' ),
+            'meta_label_required' => _x( 'Enter a label.', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'meta_invalid_options' => _x( 'Enter 1 to 100 options with unique, nonempty values and labels.', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'badge_fixed' => _x( 'Fixed field', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'badge_required_when_shown' => _x( 'Required if shown', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'field_unavailable' => _x( 'Unavailable', 'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'template_unavailable' => _x( 'No fields available for this account.', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             // P3.1 — profile toolbar
             'profile_auto'              => _x( 'Automatic (MyBooking API)',     'checkout_form_builder', 'mybooking-reservation-engine' ),
             'profile_manual'            => _x( 'Manual override',               'checkout_form_builder', 'mybooking-reservation-engine' ),
             'profile_show_all'          => _x( 'Show all MyBooking fields',     'checkout_form_builder', 'mybooking-reservation-engine' ),
             'profile_unavailable'       => _x( 'Profile detection unavailable', 'checkout_form_builder', 'mybooking-reservation-engine' ),
             'profile_refresh'           => _x( 'Refresh profile',               'checkout_form_builder', 'mybooking-reservation-engine' ),
-            'profile_detected_engines'  => _x( 'Detected engines',              'checkout_form_builder', 'mybooking-reservation-engine' ),
             'profile_renting_family'    => _x( 'Renting family',                'checkout_form_builder', 'mybooking-reservation-engine' ),
             'profile_business_profile'  => _x( 'Business profile',              'checkout_form_builder', 'mybooking-reservation-engine' ),
             // P3.1 — required badges
@@ -314,9 +319,14 @@ if ( ! defined( 'ABSPATH' ) ) exit;
       // Add Dashicons in WordPress frontend
       wp_enqueue_style( 'dashicons' );
 
-      // Enqueue Phone resources
+      // Keep phone sprites embedded in the stylesheet so image optimizers cannot resize them.
+      $phone_style = '/assets/styles/intlTelInput.min.css';
+      $phone_file  = dirname( __DIR__, 2 ) . $phone_style;
+      $phone_mtime = is_file( $phone_file ) ? filemtime( $phone_file ) : false;
       wp_enqueue_style( 'mybooking_wp_css_phone',
-                        plugins_url('/assets/styles/intlTelInput.min.css', dirname( __DIR__ ) ) );
+                        plugins_url( $phone_style, dirname( __DIR__ ) ),
+                        array(),
+                        $phone_mtime ? (string) $phone_mtime : $this->version );
 
       // Enqueue select2 + select2 bootstrap CSS
       wp_enqueue_style( 'mybooking_wp_css_components_select2',

@@ -694,11 +694,6 @@ msgctxt "plugin_settings"
 msgid "Settings"
 msgstr "Configuración"
 
-#: includes/settings/mybooking-plugin-settings.php:77
-msgctxt "settings_context"
-msgid "Mybooking Settings"
-msgstr "Configuración de Mybooking"
-
 #: includes/settings/mybooking-plugin-settings.php:80
 msgctxt "settings_context"
 msgid ""
@@ -773,16 +768,14 @@ msgstr "Avanzado"
 #: includes/settings/mybooking-plugin-settings.php:168
 msgctxt "settings_context"
 msgid "<p>Set up your <b>Mybooking</b> account.</p>"
-msgstr "<p>Configura tu cuenta de <b>Mybooking</b>.</p>"
+msgstr "<p>Configura tu cuenta de MyBooking.</p>"
 
 #: includes/settings/mybooking-plugin-settings.php:177
 msgctxt "settings_context"
 msgid ""
 "<p>Configure the <b>renting/accommodation</b> module. It is done during the "
 "onboarding process but you can change the settings.</p>"
-msgstr ""
-"<p>Configura el módulo de <b>alquiler o alojamientos</b>. Se realiza durante "
-"el proceso de onboarding pero puedes cambiarlo en la configuración.</p>"
+msgstr "<p>Configura el módulo de alquiler o alojamiento y las páginas del proceso de reserva.</p>"
 
 #: includes/settings/mybooking-plugin-settings.php:186
 msgctxt "settings_context"
@@ -806,24 +799,19 @@ msgstr ""
 msgctxt "settings_context"
 msgid ""
 "<p>Use <b>Google Captcha</b> to protect your contact forms from spam.</p>"
-msgstr ""
-"<p>Usa <b>Google Captcha</b> para proteger tus formularios de contacto del "
-"spam.</p>"
+msgstr "<p>Usa Google reCAPTCHA para proteger tus formularios de contacto del spam.</p>"
 
 #: includes/settings/mybooking-plugin-settings.php:213
 msgctxt "settings_context"
 msgid ""
 "<p>Use this basic complements to help you <b>improve</b> your reservations "
 "site.</p>"
-msgstr ""
-"<p>Usa estos componentes básicos para ayudarte a <b>mejorar</b> tu sitio web "
-"de reservas.</p>"
+msgstr "<p>Activa los módulos que quieras usar en tu web de reservas.</p>"
 
 #: includes/settings/mybooking-plugin-settings.php:222
 msgctxt "settings_context"
 msgid "<p>Integrate reservation process with <b>third party</b> tools.</p>"
-msgstr ""
-"<p>Integra el proceso de reservas con herramientas de <b>terceros</b>.</p>"
+msgstr "<p>Integra el proceso de reservas con herramientas de terceros.</p>"
 
 #: includes/settings/mybooking-plugin-settings.php:231
 msgctxt "settings_context"
@@ -839,9 +827,7 @@ msgctxt "settings_context"
 msgid ""
 "<p><b>Compatibility</b> settings for devolopers. Set up if you find any "
 "conflict with this JS libraries.</p>"
-msgstr ""
-"<p>Configuración de <b>compatibilidad</b> para desarrolladores. Usarlo si "
-"tienes un conflicto con estas librerías JS.</p>"
+msgstr "<p>Configura la compatibilidad con las librerías JavaScript del plugin.</p>"
 
 #: includes/settings/mybooking-plugin-settings.php:365
 msgctxt "plugin_settings"
@@ -1723,9 +1709,7 @@ msgctxt "onboarding_context"
 msgid ""
 "Copy the code below and paste on your home page to start the reservation "
 "process."
-msgstr ""
-"Copia el código que se muestra debajo y pégalo en tu página de inicio para "
-"iniciar el proceso de reserva."
+msgstr "Pega este shortcode en la página donde quieras iniciar la reserva."
 
 #: includes/settings/views/mybooking-plugin-onboarding-components.php:45
 #: includes/settings/views/mybooking-plugin-onboarding-resume.php:65
@@ -5387,18 +5371,6 @@ msgid "+ Add section"
 msgstr "+ Añadir sección"
 
 msgctxt "checkout_form_builder"
-msgid "+ Row (1 column)"
-msgstr "+ Fila (1 columna)"
-
-msgctxt "checkout_form_builder"
-msgid "+ Row (2 columns)"
-msgstr "+ Fila (2 columnas)"
-
-msgctxt "checkout_form_builder"
-msgid "Section title"
-msgstr "Título de sección"
-
-msgctxt "checkout_form_builder"
 msgid "Subtitle (optional)"
 msgstr "Subtítulo (opcional)"
 
@@ -5427,20 +5399,12 @@ msgid "Error: builder data not found."
 msgstr "Error: datos del constructor no encontrados."
 
 msgctxt "checkout_form_builder"
-msgid "This section contains required fields and cannot be removed."
-msgstr "Esta sección contiene campos obligatorios y no puede eliminarse."
-
-msgctxt "checkout_form_builder"
 msgid "This row contains required fields and cannot be removed."
 msgstr "Esta fila contiene campos obligatorios y no puede eliminarse."
 
 msgctxt "checkout_form_builder"
 msgid "This field is required and cannot be removed."
 msgstr "Este campo es obligatorio y no puede eliminarse."
-
-msgctxt "checkout_form_builder"
-msgid "Cannot replace a required field."
-msgstr "No se puede reemplazar un campo obligatorio."
 
 msgctxt "checkout_form_builder"
 msgid "Label"
@@ -5465,10 +5429,6 @@ msgstr "&#10003; Hecho"
 msgctxt "checkout_form_builder"
 msgid "PH"
 msgstr "MP"
-
-msgctxt "checkout_form_builder"
-msgid "Req."
-msgstr "Oblig."
 
 msgctxt "renting_complete"
 msgid "City"
@@ -5676,7 +5636,7 @@ msgstr "field_overrides debe ser un array."
 
 msgctxt "checkout_form_builder"
 msgid "<p>Build your <b>checkout form</b> from section templates. Use <b>Configure</b> to choose or move fields, then arrange sections, rows and fields as needed. Fields marked with <strong>*</strong> are required and cannot be removed.</p>"
-msgstr "<p>Crea tu <b>formulario de checkout</b> a partir de plantillas de sección. Utiliza <b>Configurar</b> para elegir o mover campos, y luego organiza las secciones, filas y campos según necesites. Los campos marcados con <strong>*</strong> son obligatorios y no se pueden eliminar.</p>"
+msgstr "<p>Ordena las secciones y elige qué datos se piden al completar una reserva.</p>"
 
 msgctxt "checkout_form_builder"
 msgid "Builder error:"
@@ -5748,7 +5708,7 @@ msgstr "Título"
 
 msgctxt "checkout_form_builder"
 msgid "Reset to default"
-msgstr "Restablecer valores predeterminados"
+msgstr "Restaurar valores por defecto"
 
 msgctxt "checkout_form_builder"
 msgid "Restore the default checkout form? Unsaved builder changes will be replaced."
@@ -5788,7 +5748,7 @@ msgstr "Configurar"
 
 msgctxt "checkout_form_builder"
 msgid "Already in form"
-msgstr "Ya está en el formulario"
+msgstr "En uso"
 
 msgctxt "checkout_form_builder"
 msgid "Move selected fields"
@@ -5801,10 +5761,6 @@ msgstr "Algunos campos seleccionados ya están en el formulario. Se moverán a l
 msgctxt "checkout_form_builder"
 msgid "Section added."
 msgstr "Sección añadida."
-
-msgctxt "checkout_form_builder"
-msgid "All fields in this template are already in the form."
-msgstr "Todos los campos de esta plantilla ya están en el formulario."
 
 msgctxt "checkout_form_builder"
 msgid "Custom section"
@@ -5860,10 +5816,6 @@ msgid "Customer identity"
 msgstr "Identidad del cliente"
 
 msgctxt "checkout_form_builder"
-msgid "Detected engines"
-msgstr "Motores detectados"
-
-msgctxt "checkout_form_builder"
 msgid "Driver / renter"
 msgstr "Conductor / arrendatario"
 
@@ -5893,7 +5845,7 @@ msgstr "Número de licencia / permiso"
 
 msgctxt "checkout_form_builder"
 msgid "Manual override"
-msgstr "Configuración manual"
+msgstr "Selección manual"
 
 msgctxt "checkout_form_builder"
 msgid "Profile detection unavailable"
@@ -5905,7 +5857,7 @@ msgstr "Actualizar perfil"
 
 msgctxt "checkout_form_builder"
 msgid "Renting"
-msgstr "Renting"
+msgstr "Alquiler"
 
 msgctxt "checkout_form_builder"
 msgid "Renting family"
@@ -6124,10 +6076,20 @@ msgctxt "checkout_form_builder"
 msgid "Apply"
 msgstr "Aplicar"
 
-#: includes/enqueue/class-mybooking-enqueue.php:182
+#: includes/enqueue/class-mybooking-enqueue.php:193
 msgctxt "checkout_form_builder"
-msgid "Enter a valid, unique key and a label."
-msgstr "Introduce una clave válida y única y una etiqueta."
+msgid "Enter a valid field key."
+msgstr "Introduce una clave de campo válida."
+
+#: includes/enqueue/class-mybooking-enqueue.php:194
+msgctxt "checkout_form_builder"
+msgid "This field key is already in use."
+msgstr "Esta clave de campo ya está en uso."
+
+#: includes/enqueue/class-mybooking-enqueue.php:195
+msgctxt "checkout_form_builder"
+msgid "Enter a label."
+msgstr "Introduce una etiqueta."
 
 #: includes/enqueue/class-mybooking-enqueue.php:183
 msgctxt "checkout_form_builder"
@@ -6151,11 +6113,6 @@ msgctxt "checkout_form_builder"
 msgid "Unavailable"
 msgstr "No disponible"
 
-#: includes/enqueue/class-mybooking-enqueue.php:187
-msgctxt "checkout_form_builder"
-msgid "No fields available for this account."
-msgstr "Esta cuenta no tiene campos disponibles para esta sección."
-
 #: includes/checkout-form/mybooking-checkout-form-section-title-presets.php:31
 msgctxt "checkout_form_builder"
 msgid "Rental options"
@@ -6172,3 +6129,55 @@ msgstr "Añadir separador"
 msgctxt "checkout_form_builder"
 msgid "Remove separator"
 msgstr "Quitar separador"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add row"
+msgstr "Añadir fila"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d column"
+msgstr "%d columna"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d columns"
+msgstr "%d columnas"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "New"
+msgstr "Nueva"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add"
+msgstr "Añadir"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Development only"
+msgstr "Solo desarrollo"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Engines"
+msgstr "Motores"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Custom form"
+msgstr "Formulario personalizado"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Unsaved changes"
+msgstr "Cambios sin guardar"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Lock: fixed field. Select a field in use to move it."
+msgstr "Candado: campo fijo. Marca un campo en uso para moverlo."

@@ -681,11 +681,6 @@ msgctxt "plugin_settings"
 msgid "Settings"
 msgstr "Seaded"
 
-#: includes/settings/mybooking-plugin-settings.php:77
-msgctxt "settings_context"
-msgid "Mybooking Settings"
-msgstr "Mybooking seaded"
-
 #: includes/settings/mybooking-plugin-settings.php:80
 msgctxt "settings_context"
 msgid ""
@@ -5340,18 +5335,6 @@ msgid "+ Add section"
 msgstr "+ Lisa jaotis"
 
 msgctxt "checkout_form_builder"
-msgid "+ Row (1 column)"
-msgstr "+ Rida (1 veerg)"
-
-msgctxt "checkout_form_builder"
-msgid "+ Row (2 columns)"
-msgstr "+ Rida (2 veergu)"
-
-msgctxt "checkout_form_builder"
-msgid "Section title"
-msgstr "Jaotise pealkiri"
-
-msgctxt "checkout_form_builder"
 msgid "Subtitle (optional)"
 msgstr "Alapealkiri (valikuline)"
 
@@ -5380,20 +5363,12 @@ msgid "Error: builder data not found."
 msgstr "Viga: koostaja andmeid ei leitud."
 
 msgctxt "checkout_form_builder"
-msgid "This section contains required fields and cannot be removed."
-msgstr "See jaotis sisaldab kohustuslikke välju ja seda ei saa eemaldada."
-
-msgctxt "checkout_form_builder"
 msgid "This row contains required fields and cannot be removed."
 msgstr "See rida sisaldab kohustuslikke välju ja seda ei saa eemaldada."
 
 msgctxt "checkout_form_builder"
 msgid "This field is required and cannot be removed."
 msgstr "See väli on kohustuslik ja seda ei saa eemaldada."
-
-msgctxt "checkout_form_builder"
-msgid "Cannot replace a required field."
-msgstr "Kohustuslikku välja ei saa asendada."
 
 msgctxt "checkout_form_builder"
 msgid "Label"
@@ -5418,10 +5393,6 @@ msgstr "&#10003; Valmis"
 msgctxt "checkout_form_builder"
 msgid "PH"
 msgstr "KT"
-
-msgctxt "checkout_form_builder"
-msgid "Req."
-msgstr "Kohust."
 
 msgctxt "renting_complete"
 msgid "City"
@@ -5741,7 +5712,7 @@ msgstr "Seadista"
 
 msgctxt "checkout_form_builder"
 msgid "Already in form"
-msgstr "Juba vormis"
+msgstr "Kasutusel"
 
 msgctxt "checkout_form_builder"
 msgid "Move selected fields"
@@ -5754,10 +5725,6 @@ msgstr "Mõned valitud väljad on juba vormis. Need teisaldatakse uude jaotisess
 msgctxt "checkout_form_builder"
 msgid "Section added."
 msgstr "Jaotis lisatud."
-
-msgctxt "checkout_form_builder"
-msgid "All fields in this template are already in the form."
-msgstr "Kõik selle malli väljad on juba vormis."
 
 msgctxt "checkout_form_builder"
 msgid "Custom section"
@@ -5811,10 +5778,6 @@ msgstr "Kliendi klassifikatsioon"
 msgctxt "checkout_form_builder"
 msgid "Customer identity"
 msgstr "Kliendi isikuandmed"
-
-msgctxt "checkout_form_builder"
-msgid "Detected engines"
-msgstr "Tuvastatud mootorid"
 
 msgctxt "checkout_form_builder"
 msgid "Driver / renter"
@@ -6075,10 +6038,20 @@ msgctxt "checkout_form_builder"
 msgid "Apply"
 msgstr "Rakenda"
 
-#: includes/enqueue/class-mybooking-enqueue.php:182
+#: includes/enqueue/class-mybooking-enqueue.php:193
 msgctxt "checkout_form_builder"
-msgid "Enter a valid, unique key and a label."
-msgstr "Sisesta kehtiv ja kordumatu võti ning silt."
+msgid "Enter a valid field key."
+msgstr "Sisesta kehtiv välja võti."
+
+#: includes/enqueue/class-mybooking-enqueue.php:194
+msgctxt "checkout_form_builder"
+msgid "This field key is already in use."
+msgstr "See välja võti on juba kasutusel."
+
+#: includes/enqueue/class-mybooking-enqueue.php:195
+msgctxt "checkout_form_builder"
+msgid "Enter a label."
+msgstr "Sisesta silt."
 
 #: includes/enqueue/class-mybooking-enqueue.php:183
 msgctxt "checkout_form_builder"
@@ -6100,11 +6073,6 @@ msgctxt "checkout_form_builder"
 msgid "Unavailable"
 msgstr "Pole saadaval"
 
-#: includes/enqueue/class-mybooking-enqueue.php:187
-msgctxt "checkout_form_builder"
-msgid "No fields available for this account."
-msgstr "Selle konto jaoks pole välju saadaval."
-
 #: includes/checkout-form/mybooking-checkout-form-section-title-presets.php:31
 msgctxt "checkout_form_builder"
 msgid "Rental options"
@@ -6121,3 +6089,55 @@ msgstr "Lisa eraldaja"
 msgctxt "checkout_form_builder"
 msgid "Remove separator"
 msgstr "Eemalda eraldaja"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add row"
+msgstr "Lisa rida"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d column"
+msgstr "%d veerg"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d columns"
+msgstr "%d veergu"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "New"
+msgstr "Uus"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add"
+msgstr "Lisa"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Development only"
+msgstr "Ainult arenduseks"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Engines"
+msgstr "Moodulid"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Custom form"
+msgstr "Kohandatud vorm"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Unsaved changes"
+msgstr "Salvestamata muudatused"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Lock: fixed field. Select a field in use to move it."
+msgstr "Lukk: püsiv väli. Vali kasutusel olev väli selle teisaldamiseks."

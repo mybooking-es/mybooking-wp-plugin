@@ -334,13 +334,13 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 			self::render_list_feedback();
 		}
 
-		public static function render_pages_and_components() {
-			self::render_pages();
-			self::render_components();
+		public static function render_pages_and_components( $compact = false ) {
+			self::render_pages( $compact );
+			self::render_components( $compact );
 			self::render_list_feedback();
 		}
 
-		private static function render_pages() {
+		private static function render_pages( $compact = false ) {
 			
 			// Get current active modules (take into account retro compatibility)
 			$settings = (array) get_option("mybooking_plugin_settings_configuration");
@@ -387,7 +387,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 			self::render_list_feedback();
 		}
 
-		private static function render_components() {
+		private static function render_components( $compact = false ) {
 
 			$onboarding_settings = (array) get_option( 'mybooking_plugin_onboarding_business_info' );
 			$module_activities = ! empty( $onboarding_settings['module_activities'] );

@@ -226,8 +226,9 @@ class MyBookingCheckoutFormRenderer {
         if ( ! is_array( $row ) ) {
           continue;
         }
-        $layout = isset( $row['layout'] ) && $row['layout'] === '1col' ? '1col' : '2col';
-        $slot_count = $layout === '1col' ? 1 : 2;
+        $layout = $row['layout'] ?? '2col';
+        $slot_count = is_string( $layout ) ? ( MyBookingCheckoutFormConfig::ROW_COLUMNS[ $layout ] ?? 2 ) : 2;
+        $layout = $slot_count . 'col';
         $raw_fields = isset( $row['fields'] ) && is_array( $row['fields'] ) ? $row['fields'] : [];
         $fields = [];
         $has_visible = false;
@@ -430,7 +431,8 @@ class MyBookingCheckoutFormRenderer {
   }
 
   private static function render_row( $row, $config, $profile, $catalog, $locale, $engine_required, $visible_keys, $engine ) {
-    $layout = $row['layout'] === '1col' ? '1col' : '2col';
+    $layout = $row['layout'];
+    $columns = MyBookingCheckoutFormConfig::ROW_COLUMNS[ $layout ];
     $fields = $row['fields'];
     $row_keys = array_values( array_filter( $fields, 'is_string' ) );
     $row_is_legacy_customer = ! empty( $row_keys ) && count( array_diff( $row_keys, self::$legacy_customer_fields ) ) === 0;
@@ -497,9 +499,9 @@ class MyBookingCheckoutFormRenderer {
 
     $html = '            <div class="' . esc_attr( implode( ' ', $row_classes ) ) . '"' . $row_attrs . ">\n";
 
-    for ( $i = 0; $i < 2; $i++ ) {
+    for ( $i = 0; $i < $columns; $i++ ) {
       $key = isset( $fields[ $i ] ) ? $fields[ $i ] : null;
-      $classes = [ 'mb-col-md-6', 'mb-col-sm-12' ];
+      $classes = [ 'mb-col-md-' . ( 12 / $columns ), 'mb-col-sm-12' ];
       $attrs = '';
 
       if ( is_string( $key ) ) {

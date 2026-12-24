@@ -681,11 +681,6 @@ msgctxt "plugin_settings"
 msgid "Settings"
 msgstr "Configuració"
 
-#: includes/settings/mybooking-plugin-settings.php:77
-msgctxt "settings_context"
-msgid "Mybooking Settings"
-msgstr ""
-
 #: includes/settings/mybooking-plugin-settings.php:80
 msgctxt "settings_context"
 msgid ""
@@ -5236,18 +5231,6 @@ msgid "+ Add section"
 msgstr "+ Afegir secció"
 
 msgctxt "checkout_form_builder"
-msgid "+ Row (1 column)"
-msgstr "+ Fila (1 columna)"
-
-msgctxt "checkout_form_builder"
-msgid "+ Row (2 columns)"
-msgstr "+ Fila (2 columnes)"
-
-msgctxt "checkout_form_builder"
-msgid "Section title"
-msgstr "Títol de secció"
-
-msgctxt "checkout_form_builder"
 msgid "Subtitle (optional)"
 msgstr "Subtítol (opcional)"
 
@@ -5276,20 +5259,12 @@ msgid "Error: builder data not found."
 msgstr "Error: no s'han trobat les dades del constructor."
 
 msgctxt "checkout_form_builder"
-msgid "This section contains required fields and cannot be removed."
-msgstr "Aquesta secció conté camps obligatoris i no es pot eliminar."
-
-msgctxt "checkout_form_builder"
 msgid "This row contains required fields and cannot be removed."
 msgstr "Aquesta fila conté camps obligatoris i no es pot eliminar."
 
 msgctxt "checkout_form_builder"
 msgid "This field is required and cannot be removed."
 msgstr "Aquest camp és obligatori i no es pot eliminar."
-
-msgctxt "checkout_form_builder"
-msgid "Cannot replace a required field."
-msgstr "No es pot substituir un camp obligatori."
 
 msgctxt "checkout_form_builder"
 msgid "Label"
@@ -5314,10 +5289,6 @@ msgstr "&#10003; Fet"
 msgctxt "checkout_form_builder"
 msgid "PH"
 msgstr "MP"
-
-msgctxt "checkout_form_builder"
-msgid "Req."
-msgstr "Oblig."
 
 msgctxt "renting_complete"
 msgid "City"
@@ -5637,7 +5608,7 @@ msgstr "Configura"
 
 msgctxt "checkout_form_builder"
 msgid "Already in form"
-msgstr "Ja és al formulari"
+msgstr "En ús"
 
 msgctxt "checkout_form_builder"
 msgid "Move selected fields"
@@ -5650,10 +5621,6 @@ msgstr "Alguns camps seleccionats ja són al formulari. Es mouran a la nova secc
 msgctxt "checkout_form_builder"
 msgid "Section added."
 msgstr "Secció afegida."
-
-msgctxt "checkout_form_builder"
-msgid "All fields in this template are already in the form."
-msgstr "Tots els camps d'aquesta plantilla ja són al formulari."
 
 msgctxt "checkout_form_builder"
 msgid "Custom section"
@@ -5707,10 +5674,6 @@ msgstr "Classificació del client"
 msgctxt "checkout_form_builder"
 msgid "Customer identity"
 msgstr "Identitat del client"
-
-msgctxt "checkout_form_builder"
-msgid "Detected engines"
-msgstr "Motors detectats"
 
 msgctxt "checkout_form_builder"
 msgid "Driver / renter"
@@ -5971,10 +5934,20 @@ msgctxt "checkout_form_builder"
 msgid "Apply"
 msgstr "Aplica"
 
-#: includes/enqueue/class-mybooking-enqueue.php:182
+#: includes/enqueue/class-mybooking-enqueue.php:193
 msgctxt "checkout_form_builder"
-msgid "Enter a valid, unique key and a label."
-msgstr "Introdueix una clau vàlida i única i una etiqueta."
+msgid "Enter a valid field key."
+msgstr "Introdueix una clau de camp vàlida."
+
+#: includes/enqueue/class-mybooking-enqueue.php:194
+msgctxt "checkout_form_builder"
+msgid "This field key is already in use."
+msgstr "Aquesta clau de camp ja està en ús."
+
+#: includes/enqueue/class-mybooking-enqueue.php:195
+msgctxt "checkout_form_builder"
+msgid "Enter a label."
+msgstr "Introdueix una etiqueta."
 
 #: includes/enqueue/class-mybooking-enqueue.php:183
 msgctxt "checkout_form_builder"
@@ -5996,11 +5969,6 @@ msgctxt "checkout_form_builder"
 msgid "Unavailable"
 msgstr "No disponible"
 
-#: includes/enqueue/class-mybooking-enqueue.php:187
-msgctxt "checkout_form_builder"
-msgid "No fields available for this account."
-msgstr "No hi ha camps disponibles per a aquest compte."
-
 #: includes/checkout-form/mybooking-checkout-form-section-title-presets.php:31
 msgctxt "checkout_form_builder"
 msgid "Rental options"
@@ -6017,3 +5985,55 @@ msgstr "Afegeix un separador"
 msgctxt "checkout_form_builder"
 msgid "Remove separator"
 msgstr "Treu el separador"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add row"
+msgstr "Afegeix una fila"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d column"
+msgstr "%d columna"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+#, php-format
+msgctxt "checkout_form_builder"
+msgid "%d columns"
+msgstr "%d columnes"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "New"
+msgstr "Nova"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Add"
+msgstr "Afegeix"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Development only"
+msgstr "Només desenvolupament"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Engines"
+msgstr "Motors"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Custom form"
+msgstr "Formulari personalitzat"
+
+#: includes/settings/mybooking-plugin-settings.php
+msgctxt "checkout_form_builder"
+msgid "Unsaved changes"
+msgstr "Canvis sense desar"
+
+#: includes/enqueue/class-mybooking-enqueue.php
+msgctxt "checkout_form_builder"
+msgid "Lock: fixed field. Select a field in use to move it."
+msgstr "Cadenat: camp fix. Marca un camp en ús per moure’l."
